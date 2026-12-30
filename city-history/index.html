@@ -202,12 +202,34 @@
   #storyLegend{position:absolute;left:12px;bottom:52px;background:rgba(246,239,224,.88);border:1px solid var(--gold-soft);border-radius:6px;padding:6px 9px;font-size:10.5px;color:var(--ink);line-height:1.8;}
   #storyLegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
   .btn.storyOn{background:var(--gold);color:#fdf6e7;border-color:var(--gold);}
+
+  /* ===== 3D 立体增强（山体阴影 + 宣纸大气雾 + 城垣/地标体块） ===== */
+  #skyFogMask{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:1;display:none;
+    background:linear-gradient(to bottom, rgba(239,231,210,0.94) 0%, rgba(239,231,210,0.78) 11%, rgba(239,231,210,0.36) 25%, rgba(239,231,210,0) 44%, rgba(239,231,210,0) 100%);}
+  .maplibregl-marker{z-index:5;}
+  #panel3D{position:absolute;right:12px;top:12px;width:252px;background:rgba(251,244,228,.96);border:1px solid var(--gold);border-radius:8px;box-shadow:0 6px 18px rgba(74,52,20,.22);z-index:26;font-size:11.5px;color:var(--ink);display:none;}
+  #panel3D.show{display:block;}
+  #panel3D .omp-head{background:linear-gradient(180deg,#f5e9d0,#efe1c2);}
+  .t3-row{display:flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap;}
+  .t3-row label{flex-shrink:0;color:var(--ink2);}
+  .t3-row input[type=range]{flex:1;height:4px;accent-color:var(--zhu);}
+  .t3-row input[type=checkbox]{accent-color:var(--zhu);}
+  .t3-val{width:32px;text-align:right;font-family:Consolas,monospace;font-size:10.5px;color:var(--zhu);}
+  .t3-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+  .poi3d-tag.maplibregl-marker{position:absolute !important;width:auto !important;left:0;top:0;display:block;}
+  .poi3d-tag{width:auto;background:rgba(251,244,228,.94);border:1px solid #9c2f1b;color:#7c2417;font-family:"Microsoft YaHei","SimSun",serif;font-size:11px;font-weight:bold;padding:2px 7px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 7px rgba(60,30,10,.25);cursor:pointer;}
+  .poi3d-tag small{font-weight:normal;font-size:9.5px;color:#8a6a45;margin-left:3px;}
+  .poi3d-tag::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:36px;background:#9c2f1b;opacity:.85;transform:translateX(-50%);}
+  .poi3d-tag:hover{background:#9c2f1b;color:#fdf6e7;}
+  .poi3d-tag:hover small{color:#f5e6c8;}
+
 </style>
 </head>
 <body>
 <div id="app">
   <div id="mapWrap">
     <div id="map"></div>
+    <div id="skyFogMask"></div>
     <div id="placePlate">
       <div id="plateName">梅州</div>
       <div id="plateRight">
@@ -222,7 +244,26 @@
       <div><i style="background:rgba(156,47,27,.6)"></i>坊巷 AOI（点击查看故事）</div>
       <div><i style="background:var(--water)"></i>城门 / 建筑 / 人物 POI（点击查看故事）</div>
     </div>
-    <div id="oldMapPanel">
+<div id="panel3D">
+      <div class="omp-head" id="t3Head"><span>⛰ 3D 立體控制</span><span class="omp-coll" id="t3Coll">▾ 收起</span></div>
+      <div class="omp-body" id="t3Body">
+        <div class="t3-row"><label>地形誇張度</label><input type="range" id="t3Ex" min="1" max="3" step="0.1" value="2"/><span class="t3-val" id="t3ExVal">2.0</span></div>
+        <div class="t3-row"><label>山體陰影</label><input type="range" id="t3Hs" min="0.05" max="0.85" step="0.01" value="0.32"/><span class="t3-val" id="t3HsVal">32%</span></div>
+        <div class="t3-row"><label>古圖融合</label><input type="range" id="t3MapOp" min="0.05" max="1" step="0.05" value="0.62"/><span class="t3-val" id="t3MapOpVal">62%</span></div>
+        <div class="t3-row" style="justify-content:space-between">
+          <label><input type="checkbox" id="t3HsOn" checked/> 光影</label>
+          <label><input type="checkbox" id="t3SkyOn" checked/> 宣紙霧</label>
+          <label><input type="checkbox" id="t3BldOn" checked/> 立體建築</label>
+        </div>
+        <div class="t3-btns">
+          <button class="omp-btn" id="t3ViewCity" style="background:rgba(156,47,27,.1);color:var(--zhu);font-weight:bold">老城特寫</button>
+          <button class="omp-btn" id="t3View57">東南57°</button>
+          <button class="omp-btn" id="t3ViewSide">側瞰64°</button>
+        </div>
+        <div class="omp-note" style="line-height:1.45">體塊與城垣高度為視覺示意比例，非建築實測尺寸；點標籤看方志出處</div>
+      </div>
+    </div>
+        <div id="oldMapPanel">
       <div class="omp-head"><span>🗺 古地图 · 控制</span><span class="omp-coll" id="ompColl">▾ 收起</span></div>
       <div class="omp-body" id="ompBody">
         <label class="omp-row"><input type="checkbox" id="ompOn"/> 叠加古地图（各年代均可显示）</label>
@@ -985,26 +1026,351 @@ function showGazBubble(i){
 function closeGazBubble(){ document.getElementById("gazBubble").style.display="none"; clearGazGeo(); }
 /* ---------- 2D / 3D 切換 ---------- */
 const btn2D=document.getElementById("btn2D"), btn3D=document.getElementById("btn3D");
+let is3DMode = false;
+const t3State = { ex:2.0, hs:0.32, mapOp:0.62, hsOn:true, skyOn:true, bldOn:true, savedOp2D:null };
+let t3ModuleBuilt = false;
+let poi3dMarkers = [];   // {marker, el, pr:{lon,lat}, priority}
+let poi3dRaf = 0;
+
+function ensure3DModule(){
+  if(t3ModuleBuilt) return;
+  t3ModuleBuilt = true;
+  // 1) hillshade 山体阴影（独立 dem-hs 源，避免与 3D terrain 同源管线冲突）
+  try{
+    if(!map.getSource("dem-hs")){
+      map.addSource("dem-hs",{ type:"raster-dem", tileSize:256, encoding:"terrarium", maxzoom:13,
+        tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] });
+    }
+    if(!map.getLayer("hillshade-3d")){
+      map.addLayer({ id:"hillshade-3d", type:"hillshade", source:"dem-hs", layout:{visibility:"none"},
+        paint:{
+          "hillshade-illumination-direction":315,
+          "hillshade-exaggeration":t3State.hs,
+          "hillshade-shadow-color":"#59462e",
+          "hillshade-highlight-color":"#fff9ea",
+          "hillshade-accent-color":"#b5965c"
+        }});
+    }
+  }catch(e){ console.warn("hillshade 添加失败", e); }
+  // 3) 空心城垣环挤出（独立于 2D 的 walls 数据源，不影响 2D 隐藏策略）
+  try{
+    if(!map.getSource("walls3d")) map.addSource("walls3d",{ type:"geojson", data:{type:"FeatureCollection",features:[]} });
+    if(!map.getLayer("wall-ring-3d")){
+      map.addLayer({ id:"wall-ring-3d", type:"fill-extrusion", source:"walls3d", layout:{visibility:"none"},
+        paint:{
+          "fill-extrusion-color":["case",["==",["get","ancient"],1],"#9c2f1b","#b8893b"],
+          "fill-extrusion-height":["get","vh"],
+          "fill-extrusion-base":0,
+          "fill-extrusion-opacity":0.88,
+          "fill-extrusion-vertical-gradient":true
+        }});
+    }
+  }catch(e){ console.warn("wall-ring-3d 添加失败", e); }
+  // 4) 历史 POI 3D 体块
+  try{
+    if(!map.getSource("poi3d")) map.addSource("poi3d",{ type:"geojson", data:{type:"FeatureCollection",features:[]} });
+    if(!map.getLayer("poi-extrude-3d")){
+      map.addLayer({ id:"poi-extrude-3d", type:"fill-extrusion", source:"poi3d", layout:{visibility:"none"},
+        paint:{
+          "fill-extrusion-color":["match",["get","cat"],
+            "书院","#a63a2b", "祠庙","#b5782c", "津梁","#3e6d8c", "古迹","#8c4636", "#8d5b3d"],
+          "fill-extrusion-height":["get","vh"],
+          "fill-extrusion-base":["get","base"],
+          "fill-extrusion-opacity":0.92,
+          "fill-extrusion-vertical-gradient":true
+        }});
+    }
+  }catch(e){ console.warn("poi-extrude-3d 添加失败", e); }
+
+  document.getElementById("panel3D").classList.add("show");
+  bind3DControls();
+  refresh3DData();
+}
+
+function buildWallRingFeature(){
+  const item = T[idx];
+  if(!item || !item.wall || !Array.isArray(item.wall.geom) || item.wall.geom.length<4) return null;
+  const raw = item.wall.geom.map(p=>[+p[0],+p[1]]);
+  const outer = raw.slice();
+  const first = outer[0], last = outer[outer.length-1];
+  if(Math.abs(first[0]-last[0])>1e-9 || Math.abs(first[1]-last[1])>1e-9) outer.push(first.slice());
+  const pts = outer.slice(0,-1);
+  const n = pts.length;
+  const cx = pts.reduce((s,p)=>s+p[0],0)/n, cy = pts.reduce((s,p)=>s+p[1],0)/n;
+  const rAvg = pts.reduce((s,p)=>s+Math.hypot(p[0]-cx,(p[1]-cy)*1.1),0)/Math.max(n,1);
+  const k = Math.max(0.5, Math.min(0.94, 1 - 0.00028/Math.max(rAvg,1e-5)));
+  const inner = pts.map(p=>[+(cx+(p[0]-cx)*k).toFixed(7), +(cy+(p[1]-cy)*k).toFixed(7)]).reverse();
+  inner.push(inner[0].slice());
+  return {
+    type:"Feature",
+    properties:{
+      name:item.wall.material||"城垣",
+      ancient: item.year<1912 ? 1 : 0,
+      vh: item.year<1912 ? 34 : 38
+    },
+    geometry:{ type:"Polygon", coordinates:[outer, inner] }
+  };
+}
+
+function rectRing(lon, lat, wDeg, hDeg, angleDeg){
+  const a = (angleDeg||0) * Math.PI/180, ca = Math.cos(a), sa = Math.sin(a);
+  const hw=wDeg/2, hh=hDeg/2;
+  const corners = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh],[-hw,-hh]];
+  return corners.map(([x,y])=>[+(lon + x*ca - y*sa).toFixed(7), +(lat + x*sa + y*ca).toFixed(7)]);
+}
+
+function collectPoi3DItems(){
+  const curYear = T[idx].year;
+  const rawList = (typeof mergedPois==="function") ? mergedPois() : (window.MZ_POIS||[]);
+  const visible = rawList.filter(p=>p && typeof p.lon==="number" && p.year<=curYear);
+  // 坐标接近的点聚合，避免同址书院/故里叠成一团；优先保留重点代表
+  const KEY_NAMES = ["梅州學宮","東山書院","梅江橋","松口古鎮","陰那山","金山頂","凌風樓","人境廬","攀桂坊","陳白沙","周溪書院"];
+  function prio(p){
+    let s = KEY_NAMES.some(k=>p.name.indexOf(k)>=0) ? 0 : 1;
+    if(p.cat==="书院" && s===0) s=-1;
+    return s;
+  }
+  visible.sort((a,b)=> prio(a)-prio(b) || a.year-b.year);
+  const groups = [];
+  visible.forEach(p=>{
+    let g = groups.find(g=> Math.abs(g.lon-p.lon)<0.0011 && Math.abs(g.lat-p.lat)<0.0011 );
+    if(!g){
+      const isBridge = p.cat==="津梁";
+      const keyBld = ["梅州學宮","東山書院","靈光寺"].some(k=>p.name.indexOf(k)>=0);
+      const wDeg = isBridge ? 0.0044 : keyBld ? 0.0012 : p.cat==="书院" ? 0.00095 : p.cat==="祠庙" ? 0.00088 : 0.00082;
+      const hDeg = isBridge ? 0.00042 : wDeg;
+      const hgt  = isBridge ? 28 : keyBld ? 82 : p.cat==="书院" ? 70 : p.cat==="祠庙" ? 72 : 56;
+      const base = isBridge ? 12 : 0;
+      groups.push({ lon:p.lon, lat:p.lat, main:p, vh:hgt, base, wDeg, hDeg, angle: isBridge ? 132 : 0, members:[p] });
+    } else {
+      g.members.push(p);
+    }
+  });
+  return groups.map((g,i)=>({
+    type:"Feature",
+    properties:{ name:g.main.name, cat:g.main.cat||"古迹", year:g.main.year, vh:g.vh, base:g.base, prio:prio(g.main), order:i },
+    geometry:{ type:"Polygon", coordinates:[rectRing(g.lon,g.lat,g.wDeg,g.hDeg,g.angle)] },
+    _g:g
+  }));
+}
+
+function refresh3DData(){
+  if(!t3ModuleBuilt || !map.getSource("poi3d")) return;
+  try{
+    const wf = buildWallRingFeature();
+    map.getSource("walls3d").setData({ type:"FeatureCollection", features: wf?[wf]:[] });
+    const items = collectPoi3DItems();
+    map.getSource("poi3d").setData({ type:"FeatureCollection", features: items });
+    // 重建悬浮标签 Marker（年份或分组变化时）
+    poi3dMarkers.forEach(o=>o.marker.remove()); poi3dMarkers=[];
+    if(t3State.bldOn){
+      items.forEach(f=>{
+        const p = f._g.main;
+        const el = document.createElement("div");
+        el.className = "poi3d-tag";
+        el.innerHTML = p.name.replace(/（.*?）/g, m=> m.length<=5?m:"") + `<small>${p.year}</small>`;
+        el.title = (p.desc||"") + "\n出處：" + (p.source||"");
+        el.addEventListener("click", ev=>{ ev.stopPropagation(); showPoiBubble(p); });
+        el.style.visibility = "hidden";
+        const mk = new maplibregl.Marker({ element:el, offset:[0,-64], anchor:"bottom" })
+          .setLngLat([f._g.lon, f._g.lat]).addTo(map);
+        poi3dMarkers.push({ marker:mk, el, lon:f._g.lon, lat:f._g.lat, prio:f.properties.prio, order:f.properties.order });
+      });
+    }
+    scheduleLabelLayout();
+  }catch(e){ console.warn("refresh3DData 失败", e); }
+}
+
+function scheduleLabelLayout(){
+  if(poi3dRaf) return;
+  poi3dRaf = requestAnimationFrame(()=>{ poi3dRaf=0; layoutPoi3DLabels(); });
+}
+function layoutPoi3DLabels(){
+  if(!is3DMode || !t3State.bldOn){ poi3dMarkers.forEach(o=>{ o.el.style.visibility="hidden"; o.el.style.display="none"; }); return; }
+  poi3dMarkers.forEach(o=>{ o.el.style.display="block"; o.el.style.visibility="hidden"; });
+  const cr = map.getCanvas().getBoundingClientRect();
+  const placed = [];
+  const sorted = poi3dMarkers.slice().sort((a,b)=> (a.prio-b.prio) || (a.order-b.order));
+  sorted.forEach(o=>{
+    const r = o.el.getBoundingClientRect();
+    if(r.width < 2) return;
+    const inView = r.left > cr.left+6 && r.right < cr.right-6 && r.top > cr.top+6 && r.bottom < cr.bottom-6;
+    if(!inView) return;
+    const pad = 5;
+    let overlap = false;
+    for(const q of placed){
+      if(!(r.right+pad < q.left || r.left-pad > q.right || r.bottom+pad < q.top || r.top-pad > q.bottom)){ overlap=true; break; }
+    }
+    if(!overlap){ o.el.style.visibility="visible"; placed.push(r); }
+  });
+}
+map.on("move", ()=>{ if(is3DMode) scheduleLabelLayout(); });
+
+function apply3DLayerOrder(){
+  try{
+    if(map.getLayer("hillshade-3d")){
+      const before = map.getLayer("wall-ring-3d") ? "wall-ring-3d" : undefined;
+      if(before) map.moveLayer("hillshade-3d", before); else map.moveLayer("hillshade-3d");
+    }
+    if(map.getLayer("wall-ring-3d")) map.moveLayer("wall-ring-3d");
+    if(map.getLayer("poi-extrude-3d")) map.moveLayer("poi-extrude-3d");
+    if(map.getLayer("oldmap-raster")){
+      const before = map.getLayer("county-line") ? "county-line" : undefined;
+      if(before) map.moveLayer("oldmap-raster", before);
+    }
+  }catch(e){}
+}
+
+function setOldMapOpBoth(v){
+  v = Math.max(0.05, Math.min(1, v));
+  oldMapOpacity = v;
+  t3State.mapOp = v;
+  document.getElementById("t3MapOp").value = v;
+  document.getElementById("t3MapOpVal").textContent = Math.round(v*100)+"%";
+  document.getElementById("ompOpacity").value = Math.round(v*100);
+  document.getElementById("ompOpVal").textContent = Math.round(v*100)+"%";
+  if(map.getLayer("oldmap-raster")) map.setPaintProperty("oldmap-raster","raster-opacity", v);
+}
+
+function apply3DVisualState(){
+
+  if(!t3ModuleBuilt) return;
+  apply3DLayerOrder();
+  const vis = v => v ? "visible" : "none";
+  try{
+    if(map.getLayer("hillshade-3d")){
+      map.setLayoutProperty("hillshade-3d","visibility", vis(t3State.hsOn));
+      map.setPaintProperty("hillshade-3d","hillshade-exaggeration", t3State.hs);
+    }
+    document.getElementById("skyFogMask").style.display = t3State.skyOn ? "block" : "none";
+    if(map.getLayer("wall-ring-3d")) map.setLayoutProperty("wall-ring-3d","visibility", vis(t3State.bldOn));
+    if(map.getLayer("poi-extrude-3d")) map.setLayoutProperty("poi-extrude-3d","visibility", vis(t3State.bldOn));
+    if(map.getSource("dem") && is3DMode) map.setTerrain({ source:"dem", exaggeration:t3State.ex });
+    if(map.getLayer("oldmap-raster") && oldMapOn){
+      map.setLayoutProperty("oldmap-raster","visibility","visible");
+      map.setPaintProperty("oldmap-raster","raster-opacity", t3State.mapOp);
+    }
+    scheduleLabelLayout();
+  }catch(e){}
+}
+
+function sync3DPanel(){
+  document.getElementById("t3Ex").value = t3State.ex;
+  document.getElementById("t3ExVal").textContent = t3State.ex.toFixed(1);
+  document.getElementById("t3Hs").value = t3State.hs;
+  document.getElementById("t3HsVal").textContent = Math.round(t3State.hs*100)+"%";
+  document.getElementById("t3MapOp").value = t3State.mapOp;
+  document.getElementById("t3MapOpVal").textContent = Math.round(t3State.mapOp*100)+"%";
+  document.getElementById("t3HsOn").checked = t3State.hsOn;
+  document.getElementById("t3SkyOn").checked = t3State.skyOn;
+  document.getElementById("t3BldOn").checked = t3State.bldOn;
+}
+
+let t3Bound = false;
+function bind3DControls(){
+  if(t3Bound) return;
+  t3Bound = true;
+  sync3DPanel();
+  document.getElementById("t3Ex").addEventListener("input", e=>{
+    t3State.ex = parseFloat(e.target.value);
+    document.getElementById("t3ExVal").textContent = t3State.ex.toFixed(1);
+    apply3DVisualState();
+  });
+  document.getElementById("t3Hs").addEventListener("input", e=>{
+    t3State.hs = parseFloat(e.target.value);
+    document.getElementById("t3HsVal").textContent = Math.round(t3State.hs*100)+"%";
+    apply3DVisualState();
+  });
+  document.getElementById("t3MapOp").addEventListener("input", e=>{
+    setOldMapOpBoth(parseFloat(e.target.value));
+  });
+  document.getElementById("ompOpacity").addEventListener("input", e=>{
+    if(is3DMode) setOldMapOpBoth((+e.target.value)/100);
+  });
+  document.getElementById("t3HsOn").addEventListener("change", e=>{ t3State.hsOn=e.target.checked; apply3DVisualState(); });
+  document.getElementById("t3SkyOn").addEventListener("change", e=>{ t3State.skyOn=e.target.checked; apply3DVisualState(); });
+  document.getElementById("t3BldOn").addEventListener("change", e=>{ t3State.bldOn=e.target.checked; refresh3DData(); apply3DVisualState(); });
+  document.getElementById("t3Coll").addEventListener("click", ()=>{
+    const b = document.getElementById("t3Body");
+    b.classList.toggle("hidden");
+    document.getElementById("t3Coll").textContent = b.classList.contains("hidden") ? "▸ 展開" : "▾ 收起";
+  });
+  document.getElementById("t3ViewCity").addEventListener("click", ()=>{
+    map.easeTo({ center:[116.114,24.309], zoom:13.6, pitch:58, bearing:-22, duration:1100 });
+  });
+  document.getElementById("t3View57").addEventListener("click", ()=>{
+    map.easeTo({ pitch:57, bearing:-15, duration:800 });
+  });
+  document.getElementById("t3ViewSide").addEventListener("click", ()=>{
+    map.easeTo({ pitch:64, bearing:-38, duration:800 });
+  });
+}
+
 function setMode(mode){
+  if(mode==="3D" && !map.isStyleLoaded()){
+    if(!window.__pending3D){
+      window.__pending3D = true;
+      map.once("idle", ()=>{ window.__pending3D = false; setMode("3D"); });
+    }
+    return;
+  }
   if(mode==="3D"){
+    is3DMode = true;
     ensureDem();
-    map.easeTo({pitch:58,bearing:-12,duration:900});
-    try{ if(map.getSource("dem")) map.setTerrain({source:"dem",exaggeration:1.25}); }catch(e){}
-    map.setLayoutProperty("wall-3d","visibility","visible");
+    ensure3DModule();
+    t3State.savedOp2D = oldMapOpacity;
+    setOldMapOpBoth(t3State.mapOp);
+    map.easeTo({pitch:58,bearing:-14,duration:900});
+    try{
+      if(map.getSource("dem")) map.setTerrain({source:"dem",exaggeration:t3State.ex});
+      else setTimeout(()=>{ try{ map.setTerrain({source:"dem",exaggeration:t3State.ex}); }catch(e){} }, 800);
+    }catch(e){}
+    if(map.getLayer("wall-3d")) map.setLayoutProperty("wall-3d","visibility","none");
     map.setLayoutProperty("wall-fill","visibility","none");
     map.setLayoutProperty("wall-line","visibility","none");
+    // 3D 模式下用立体标签替代 2D POI 平面图标，避免重复遮挡
+    if(typeof poiOn!=="undefined" && poiOn) clearPois();
+    refresh3DData();
+    apply3DVisualState();
     btn3D.classList.add("active"); btn2D.classList.remove("active");
   }else{
+    is3DMode = false;
     map.easeTo({pitch:0,bearing:0,duration:900});
     try{ map.setTerrain(null); }catch(e){}
     map.setLayoutProperty("wall-3d","visibility","none");
     map.setLayoutProperty("wall-fill","visibility","visible");
     map.setLayoutProperty("wall-line","visibility","visible");
+    if(t3ModuleBuilt){
+      ["hillshade-3d","wall-ring-3d","poi-extrude-3d"].forEach(id=>{
+        if(map.getLayer(id)) map.setLayoutProperty(id,"visibility","none");
+      });
+    }
+    document.getElementById("skyFogMask").style.display = "none";
+    poi3dMarkers.forEach(o=>o.marker.remove()); poi3dMarkers=[];
+    const restoreOp = t3State.savedOp2D!=null ? t3State.savedOp2D : oldMapOpacity;
+    oldMapOpacity = restoreOp;
+    document.getElementById("ompOpacity").value = Math.round(restoreOp*100);
+    document.getElementById("ompOpVal").textContent = Math.round(restoreOp*100)+"%";
+    if(map.getLayer("oldmap-raster")){
+      map.setPaintProperty("oldmap-raster","raster-opacity", restoreOp);
+    }
+    if(typeof poiOn!=="undefined" && poiOn) renderPois();
     btn2D.classList.add("active"); btn3D.classList.remove("active");
   }
 }
 btn2D.addEventListener("click",()=>setMode("2D"));
 btn3D.addEventListener("click",()=>setMode("3D"));
+try{
+  const _q3 = new URLSearchParams(location.search);
+  if(_q3.get("mode")==="3d"){
+    const go3 = ()=>{
+      setMode("3D");
+      if(_q3.get("view")==="city") setTimeout(()=>map.jumpTo({center:[116.114,24.309],zoom:13.6,pitch:58,bearing:-22}),900);
+    };
+    if(map.loaded()) setTimeout(go3, 200);
+    else map.once("idle", ()=>setTimeout(go3, 300));
+  }
+}catch(e){}
 document.getElementById("btnFocus").addEventListener("click",()=>map.easeTo({center:[116.111,24.309],zoom:14,duration:900}));
 document.getElementById("btnAll").addEventListener("click",()=>map.easeTo({center:[116.18,24.45],zoom:8.6,duration:900}));
 
@@ -1513,6 +1879,9 @@ function renderTimelineWithStory(){
   renderPlacePlate();
   ensureUrbanLayer(()=>renderUrban());
   applyEraStyle(T[idx].year);
+  if(is3DMode){
+    if(map.getLayer("oldmap-raster") && oldMapOn) map.setPaintProperty("oldmap-raster","raster-opacity", t3State.mapOp);
+  }
   renderCountySnapshot();
   renderEstBar();
   if(storyOn && map.getSource("story-aoi")){
@@ -1523,6 +1892,7 @@ function renderTimelineWithStory(){
     });
     renderStoryPoi();
   }
+  if(is3DMode) refresh3DData();
 }
 renderTimeline = renderTimelineWithStory;
 </script>
