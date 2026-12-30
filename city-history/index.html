@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hans">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>梅州 · 城市千年变迁｜MapLibre 2D/3D 故事地图</title>
@@ -169,12 +170,13 @@
   /* 底图年代模式标签 */
   #eraMode{font-size:10.5px;color:var(--zhu);border:1px solid var(--gold-soft);border-radius:10px;padding:1px 9px;background:rgba(156,47,27,.06);letter-spacing:.5px;flex-shrink:0;}
   /* 古地图控制面板 */
-  #oldMapPanel{position:absolute;left:12px;bottom:96px;width:238px;background:rgba(251,244,228,.95);border:1px solid var(--gold);border-radius:8px;box-shadow:0 6px 18px rgba(74,52,20,.2);z-index:24;font-size:11.5px;color:var(--ink);}
+  #oldMapPanel{position:absolute;left:12px;bottom:96px;width:254px;background:rgba(251,244,228,.95);border:1px solid var(--gold);border-radius:8px;box-shadow:0 6px 18px rgba(74,52,20,.2);z-index:24;font-size:11.5px;color:var(--ink);}
   .omp-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:linear-gradient(180deg,#fbf4e4,#f1e7cf);border-radius:8px 8px 0 0;font-weight:bold;color:var(--zhu);letter-spacing:.5px;cursor:pointer;}
   .omp-coll{font-size:10.5px;color:var(--ink2);font-weight:normal;}
   .omp-body{padding:8px 10px;display:flex;flex-direction:column;gap:7px;}
   .omp-body.hidden{display:none;}
-  .omp-row{display:flex;align-items:center;gap:6px;font-size:11.5px;}
+  .omp-row{display:flex;align-items:center;gap:6px;font-size:11.5px;white-space:nowrap;}
+  .omp-coords{white-space:normal;}
   .omp-row input[type=range]{flex:1;height:4px;}
   .omp-row input[type=checkbox]{accent-color:var(--zhu);}
   .omp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
@@ -223,9 +225,10 @@
     <div id="oldMapPanel">
       <div class="omp-head"><span>🗺 古地图 · 控制</span><span class="omp-coll" id="ompColl">▾ 收起</span></div>
       <div class="omp-body" id="ompBody">
-        <label class="omp-row"><input type="checkbox" id="ompOn"/> 叠加古地图（需时开启）</label>
+        <label class="omp-row"><input type="checkbox" id="ompOn"/> 叠加古地图（各年代均可显示）</label>
         <div class="omp-row">底图 <select id="ompMap" style="flex:1;font-family:inherit;font-size:11px;padding:2px 4px;border:1px solid var(--gold-soft);border-radius:4px;background:var(--paper2);color:var(--ink);"></select></div>
-        <div class="omp-row">透明度 <input type="range" id="ompOpacity" min="5" max="100" value="62"/><span id="ompOpVal">62%</span></div>
+        <div class="omp-row" id="ompStyleRow">樣式 <select id="ompStyle" style="flex:1;font-family:inherit;font-size:11px;padding:2px 4px;border:1px solid var(--gold-soft);border-radius:4px;background:var(--paper2);color:var(--ink);"></select></div>
+        <div class="omp-row">透明度 <input type="range" id="ompOpacity" min="5" max="100" value="85"/><span id="ompOpVal">85%</span></div>
         <div class="omp-row omp-grid">
           <button class="omp-btn" data-act="n">↑北移</button>
           <button class="omp-btn" data-act="w">←西移</button>
@@ -240,8 +243,10 @@
           <select id="ompStep" style="flex:1;font-family:inherit;font-size:11px;padding:2px 4px;border:1px solid var(--gold-soft);border-radius:4px;background:var(--paper2);color:var(--ink);">
             <option value="0.0005">精細 50m</option>
             <option value="0.001">細 100m</option>
-            <option value="0.002" selected>標準 200m</option>
-            <option value="0.005">粗 500m</option>
+            <option value="0.002">標準 200m</option>
+            <option value="0.005" selected>粗 500m</option>
+            <option value="0.01">中 1km</option>
+            <option value="0.02">粗 2km</option>
           </select></div>
         <div class="omp-row omp-note">設置自動保存</div>
         <div class="omp-row omp-note" id="ompMoveTip" style="display:none;"></div>
@@ -407,6 +412,13 @@ map.on("load", ()=>{
   injectCountyEstYear();
   buildCountyLabels();
   renderTimeline();   // 初始渲染
+  if(oldMapOn){
+    ensureOldMapLayer(()=>applyOldMap());
+    try{
+      const lons=oldMapCoords.map(p=>p[0]), lats=oldMapCoords.map(p=>p[1]);
+      map.fitBounds([[Math.min.apply(null,lons),Math.min.apply(null,lats)],[Math.max.apply(null,lons),Math.max.apply(null,lats)]],{padding:28,maxZoom:9.2,duration:0});
+    }catch(e){}
+  }
 });
 
 /* ---------- 县区"建县点亮"（estYear 属性注入 + 动态透明度） ---------- */
@@ -430,7 +442,16 @@ function updateCountyGlow(){
 
 /* ---------- 古地图集（按需懒加载 + 双图切换 + 透明度/坐标微调，localStorage 记忆） ---------- */
 const OLD_MAPS = [
-  { id:"jyy",  name:"舆地图 · 州域", url:"images/jiaying_old_map.jpg",
+  { id:"jyy",  name:"州域輿圖 · 1901高清(初配)",
+    url:"images/jiaying_hq_ink_dark.png",
+    styles:{
+      dark: { name:"深墨墨線(透明疊加)", url:"images/jiaying_hq_ink_dark.png" },
+      red:  { name:"朱砂墨線(透明疊加)", url:"images/jiaying_hq_ink_red.png" },
+      color:{ name:"高清保紙色(完整圖版)", url:"images/jiaying_hq_color.jpg" }
+    },
+    defaultStyle:"dark",
+    coords:[[115.875, 24.807], [116.443, 24.807], [116.443, 24.008], [115.875, 24.008]] },
+  { id:"jyy_old", name:"州域舊圖 · 原640px模糊版(對照)", url:"images/jiaying_old_map.jpg",
     coords:[[116.001,24.3959],[116.221,24.3959],[116.221,24.2201],[116.001,24.2201]] },
   { id:"city", name:"城池图 · 州城", url:"images/jiaying_city_map.jpg",
     coords:[[116.0988,24.3165],[116.122,24.3165],[116.122,24.3005],[116.0988,24.3005]] },
@@ -443,18 +464,44 @@ const OLD_MAPS = [
     coords:[[116.09802,24.31707],[116.12,24.31707],[116.12,24.29704],[116.09802,24.29704]] }
 ];
 function getOldMap(){ return OLD_MAPS.find(m=>m.id===oldMapId)||OLD_MAPS[0]; }
-function omLoad(){ try{ return JSON.parse(localStorage.getItem("mz_oldmap")||"null"); }catch(e){ return null; } }
-function omSave(){ try{ localStorage.setItem("mz_oldmap", JSON.stringify({coords:oldMapCoords,opacity:oldMapOpacity,on:oldMapOn,mapId:oldMapId})); }catch(e){} }
+function omLoad(){ try{ return JSON.parse(localStorage.getItem("mz_oldmap_v3")||"null"); }catch(e){ return null; } }
+function omSave(){ try{ localStorage.setItem("mz_oldmap_v3", JSON.stringify({coords:oldMapCoords,opacity:oldMapOpacity,on:oldMapOn,mapId:oldMapId,styleKey:oldMapStyle})); }catch(e){} }
+function getOldMapUrl(m){
+  m = m || getOldMap();
+  if(m.styles){ return (m.styles[oldMapStyle]||m.styles[m.defaultStyle]||Object.values(m.styles)[0]).url; }
+  return m.url;
+}
 const _om = omLoad();
-let oldMapId = _om && _om.mapId ? _om.mapId : "jyy";
+let oldMapId = (_om && _om.mapId && OLD_MAPS.some(m=>m.id===_om.mapId)) ? _om.mapId : "jyy";
+let oldMapStyle = (_om && _om.styleKey) ? _om.styleKey : (getOldMap().defaultStyle||"dark");
+if(getOldMap().styles && !getOldMap().styles[oldMapStyle]) oldMapStyle = getOldMap().defaultStyle||Object.keys(getOldMap().styles)[0];
 const OLD_MAP_DEFAULT = (getOldMap().coords||OLD_MAPS[0].coords).map(p=>[p[0],p[1]]); // tiles 类型无 coords，回退图片默认坐标
-let oldMapCoords = (_om && _om.coords && Array.isArray(_om.coords)) ? _om.coords : OLD_MAP_DEFAULT.map(p=>[p[0],p[1]]);
-let oldMapOpacity = _om && typeof _om.opacity==="number" ? _om.opacity : 0.62;
-let oldMapOn = _om ? !!_om.on : false;   // 默认不叠加，需要时开启
+let oldMapCoords = (_om && Array.isArray(_om.coords) && _om.mapId===oldMapId) ? _om.coords : OLD_MAP_DEFAULT.map(p=>[p[0],p[1]]);
+let oldMapOpacity = _om && typeof _om.opacity==="number" ? _om.opacity : 0.85;
+let oldMapOn = _om ? !!_om.on : true;   // 默认叠加高清州域图，便于打开即看效果
+// URL 参数支持：?oldmap=off | ?oldmap=jyy | ?omstyle=color 等
+(function(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const qm = q.get("oldmap");
+    if(qm){
+      if(qm==="off" || qm==="0") oldMapOn = false;
+      else if(qm==="on" || qm==="1") oldMapOn = true;
+      else if(OLD_MAPS.some(m=>m.id===qm)){
+        if(qm!==oldMapId){ oldMapId=qm; const def=getOldMap().coords||OLD_MAP_DEFAULT; oldMapCoords=def.map(p=>[p[0],p[1]]); }
+        oldMapOn = true;
+      }
+    }
+    const qs = q.get("omstyle");
+    if(qs && getOldMap().styles && getOldMap().styles[qs]) oldMapStyle = qs;
+    getOldMap().url = getOldMapUrl(getOldMap());
+  }catch(e){}
+})();
 
 function ensureOldMapLayer(cb){
   if(map.getSource("oldmap")){ cb&&cb(); return; }
   const m = getOldMap();
+  m.url = getOldMapUrl(m);
   const tryAdd = ()=>{
     try{
       if(m.type==="tiles"){
@@ -462,21 +509,36 @@ function ensureOldMapLayer(cb){
       }else{
         map.addSource("oldmap",{ type:"image", url:m.url, coordinates:oldMapCoords });
       }
-      map.addLayer({ id:"oldmap-raster", type:"raster", source:"oldmap",
-        paint:{ "raster-opacity":oldMapOpacity, "raster-resampling":"linear" } }, "county-fill");
+      // 插在县界线之前：古地图位于县界填充色之上、现代县界线与真实河流之下，便于古今对照
+      const beforeId = map.getLayer("county-line") ? "county-line" : undefined;
+      const layerDef = { id:"oldmap-raster", type:"raster", source:"oldmap",
+        paint:{ "raster-opacity":oldMapOpacity, "raster-resampling":"linear" } };
+      if(beforeId) map.addLayer(layerDef, beforeId); else map.addLayer(layerDef);
       cb&&cb();
     }catch(err){ setTimeout(tryAdd, 300); }
   };
   tryAdd();
 }
+function removeOldMapLayer(){
+  if(map.getLayer("oldmap-raster")){ try{ map.removeLayer("oldmap-raster"); }catch(e){} }
+  if(map.getSource("oldmap")){ try{ map.removeSource("oldmap"); }catch(e){} }
+}
 function switchOldMap(id){
   oldMapId = id;
-  // image source 不能换 url → 移除重建
-  if(map.getSource("oldmap")){
-    try{ map.removeLayer("oldmap-raster"); map.removeSource("oldmap"); }catch(e){}
-  }
   const m = getOldMap();
+  if(m.styles) oldMapStyle = m.styles[oldMapStyle] ? oldMapStyle : (m.defaultStyle||Object.keys(m.styles)[0]);
   oldMapCoords = (m.coords||OLD_MAP_DEFAULT).map(p=>[p[0],p[1]]);
+  removeOldMapLayer();
+  const mode = T[idx].year>=1912 ? "modern" : T[idx].year>=1385 ? "mingqing" : "ancient";
+  if(oldMapOn) ensureOldMapLayer(()=>applyOldMap(mode));
+  updateOldMapUI(); omSave();
+}
+function setOldMapStyle(key){
+  const m = getOldMap();
+  if(!m.styles || !m.styles[key]) return;
+  oldMapStyle = key;
+  m.url = getOldMapUrl(m);
+  removeOldMapLayer();
   const mode = T[idx].year>=1912 ? "modern" : T[idx].year>=1385 ? "mingqing" : "ancient";
   if(oldMapOn) ensureOldMapLayer(()=>applyOldMap(mode));
   updateOldMapUI(); omSave();
@@ -484,7 +546,7 @@ function switchOldMap(id){
 function applyOldMap(mode){
   if(!map.getLayer("oldmap-raster")) return;
   try{
-    const vis = (mode==="modern" || !oldMapOn) ? "none" : "visible";
+    const vis = !oldMapOn ? "none" : "visible";   // 现代年代同样允许叠加古地图
     map.setLayoutProperty("oldmap-raster","visibility", vis);
     if(vis==="visible") map.setPaintProperty("oldmap-raster","raster-opacity", oldMapOpacity);
   }catch(e){}
@@ -493,7 +555,7 @@ function setOldMapCoords(){
   const src = map.getSource("oldmap");
   if(src){ try{ src.setCoordinates(oldMapCoords); }catch(e){} }
 }
-let ompStep = 0.002;
+let ompStep = 0.005;
 document.addEventListener("DOMContentLoaded",()=>{
   const ss=document.getElementById("ompStep");
   if(ss) ss.addEventListener("change",()=>{ ompStep = parseFloat(ss.value); });
@@ -512,7 +574,7 @@ function adjustOldMap(act){
   if(act==="w") c.forEach(p=>p[0]-=d);
   if(act==="zo"){ const f=1.05; c.forEach(p=>{ p[0]=cx+(p[0]-cx)*f; p[1]=cy+(p[1]-cy)*f; }); }
   if(act==="zi"){ const f=0.95; c.forEach(p=>{ p[0]=cx+(p[0]-cx)*f; p[1]=cy+(p[1]-cy)*f; }); }
-  if(act==="reset"){ oldMapCoords = OLD_MAP_DEFAULT.map(p=>[p[0],p[1]]); }
+  if(act==="reset"){ const def = getOldMap().coords || OLD_MAP_DEFAULT; oldMapCoords = def.map(p=>[p[0],p[1]]); }
   setOldMapCoords(); updateOldMapUI(); omSave();
 }
 function updateOldMapUI(){
@@ -520,18 +582,31 @@ function updateOldMapUI(){
   document.getElementById("ompOpacity").value = Math.round(oldMapOpacity*100);
   document.getElementById("ompOpVal").textContent = Math.round(oldMapOpacity*100)+"%";
   const omSel = document.getElementById("ompMap");
-  if(omSel && omSel.options.length !== OLD_MAPS.length){
+  if(omSel){
     omSel.innerHTML = "";
     OLD_MAPS.forEach(m=>{ const o=document.createElement("option"); o.value=m.id; o.textContent=m.name; omSel.appendChild(o); });
+    omSel.value = oldMapId;
   }
-  document.getElementById("ompMap").value = oldMapId;
-  const isTiles = getOldMap().type==="tiles";
+  const stRow = document.getElementById("ompStyleRow");
+  const stSel = document.getElementById("ompStyle");
+  const m = getOldMap();
+  if(m.styles){
+    if(stRow) stRow.style.display = "";
+    if(stSel){
+      stSel.innerHTML = "";
+      Object.keys(m.styles).forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=m.styles[k].name; stSel.appendChild(o); });
+      stSel.value = oldMapStyle;
+    }
+  } else if(stRow) stRow.style.display = "none";
+  const btn = document.getElementById("btnOldMap");
+  if(btn) btn.classList.toggle("storyOn", oldMapOn);
+  const isTiles = m.type==="tiles";
   document.querySelectorAll("#oldMapPanel .omp-btn[data-act]").forEach(b=>{
     b.disabled = isTiles && b.dataset.act!=="reset";
     b.style.opacity = isTiles && b.dataset.act!=="reset" ? "0.4" : "1";
   });
   const tip=document.getElementById("ompMoveTip");
-  if(tip) tip.textContent = isTiles ? "瓦片圖已精確對齊，無需微調" : "";
+  if(tip) tip.textContent = isTiles ? "瓦片圖已精確對齊，無需微調" : "高清圖為示意配準，可用按鈕微調或複製坐標";
   document.getElementById("ompCoords").innerHTML =
     "NW["+oldMapCoords[0][0].toFixed(3)+","+oldMapCoords[0][1].toFixed(3)+"] SE["+oldMapCoords[2][0].toFixed(3)+","+oldMapCoords[2][1].toFixed(3)+"]";
 }
@@ -543,7 +618,7 @@ function applyEraStyle(year){
   const label = mode==="modern" ? "现代底图" : mode==="mingqing" ? "明清淡化" : "历史示意";
   const badge = document.getElementById("eraMode");
   if(badge) badge.textContent = "· "+label;
-  // 古地图随模式显隐（现代隐藏）；未开启时不加载
+  // 古地图在开启后各年代均可叠加显示；未开启时不加载
   if(oldMapOn) ensureOldMapLayer(()=>applyOldMap(mode));
   else if(map.getLayer("oldmap-raster")){
     try{ map.setLayoutProperty("oldmap-raster","visibility","none"); }catch(e){}
@@ -1420,6 +1495,7 @@ document.getElementById("ompOpacity").addEventListener("input",e=>{
   omSave();
 });
 document.getElementById("ompMap").addEventListener("change",e=>switchOldMap(e.target.value));
+document.getElementById("ompStyle").addEventListener("change",e=>setOldMapStyle(e.target.value));
 document.querySelectorAll(".omp-btn[data-act]").forEach(b=>{
   b.addEventListener("click",()=>adjustOldMap(b.dataset.act));
 });
