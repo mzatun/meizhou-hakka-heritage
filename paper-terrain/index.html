@@ -255,6 +255,43 @@
     #poiDrawerBtn { padding: 0 8px; }
   }
 
+  /* === POI v6: Open-source SVG Icon Badges, Screen LOD Clustering & Media Cards === */
+  #poiIconLayer { position: fixed; inset: 0; pointer-events: none; z-index: 21; overflow: hidden; }
+  .poi-badge { position: absolute; left: 0; top: 0; width: 28px; height: 28px; box-sizing: border-box; border-radius: 7px;
+    background: rgba(250, 245, 231, 0.95); border: 1.6px solid var(--cat, #B5533C);
+    box-shadow: 0 2px 7px rgba(40, 26, 12, 0.26); color: var(--cat, #B5533C);
+    display: flex; align-items: center; justify-content: center; will-change: transform; }
+  .poi-badge svg { width: 19px; height: 19px; display: block; }
+  .poi-badge-cnt { position: absolute; top: -8px; right: -9px; min-width: 16px; height: 15px; padding: 0 3px; box-sizing: border-box;
+    border-radius: 8px; background: #B23228; color: #FFF7EA; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center;
+    font-family: 'Google Sans Code', monospace; box-shadow: 0 1px 3px rgba(0,0,0,0.28); border: 1px solid rgba(255,244,220,0.85); }
+  .poi-badge.active { border-color: #DDA43A; border-width: 2px; box-shadow: 0 0 0 3px rgba(236, 186, 74, 0.42), 0 3px 10px rgba(0,0,0,0.3); background: #FFF8E4; }
+  .poi-badge.hover { border-color: #B23228; background: #FFFFFF; }
+  .poi-mini-ico { display: inline-flex; vertical-align: -2px; margin-right: 4px; width: 12px; height: 12px; }
+  .poi-mini-ico svg { width: 12px; height: 12px; display: block; }
+  .poi-img-flag { flex-shrink: 0; font-size: 10px; color: #E8B968; opacity: 0.92; line-height: 14px; padding: 0 1px; }
+  .poi-detail { max-height: 60%; flex-direction: column; }
+  .poi-media-wrap { margin: 3px 0 6px; flex-shrink: 0; }
+  .poi-media-imgbox { position: relative; width: 100%; height: 124px; border-radius: 7px; overflow: hidden; background: #F3ECDA; border: 1px solid rgba(229,179,102,0.32); cursor: zoom-in; }
+  .poi-media-imgbox img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .poi-media-imgbox img.is-scan { object-fit: contain; background: #F5EFE2; }
+  .poi-media-zoom { position: absolute; right: 6px; bottom: 6px; background: rgba(22,20,18,0.76); color: #F3E9D2; font-size: 10px; padding: 2px 6px; border-radius: 4px; pointer-events: none; }
+  .poi-media-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .poi-media-tab { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #CFC8BA; cursor: pointer; font-family: inherit; }
+  .poi-media-tab.on { background: rgba(229,179,102,0.22); border-color: rgba(229,179,102,0.62); color: #F7D596; }
+  .poi-media-cap { margin-top: 3px; font-size: 10px; line-height: 1.38; color: #BEB5A5; }
+  .poi-media-cap a { color: #E8B968; text-decoration: none; margin-left: 4px; white-space: nowrap; }
+  .poi-media-cap a:hover { text-decoration: underline; }
+  #poiLightbox { position: fixed; inset: 0; z-index: 300; background: rgba(14, 12, 10, 0.88); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; cursor: zoom-out; }
+  #poiLightbox.show { display: flex; }
+  #poiLightbox img { max-width: min(92vw, 980px); max-height: 78vh; object-fit: contain; border-radius: 8px; background: #F5EFE2; box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
+  #poiLightboxCap { margin-top: 12px; max-width: min(90vw, 900px); text-align: center; color: #EFE7D6; font-size: 13px; line-height: 1.5; }
+  #poiLightboxCap a { color: #F0C273; margin-left: 8px; }
+  #poiLightboxHint { margin-top: 6px; color: rgba(239,231,214,0.62); font-size: 11px; }
+  .poi-cluster-zoombtn { width: 100%; text-align: center; background: rgba(229,179,102,0.14); border: 1px dashed rgba(229,179,102,0.45); color: #F3CE8E; border-radius: 6px; font-size: 11px; padding: 5px 6px; cursor: pointer; margin-bottom: 4px; font-family: inherit; }
+  .poi-cluster-zoombtn:hover { background: rgba(229,179,102,0.28); }
+
+
 </style>
 </head>
 <body>
@@ -322,7 +359,7 @@
         </button>
         <div id="aboutPop" class="glass about-pop">
           <p>四個梅州樣區：1935《梅縣市區全圖》老城、1901 光緒《嘉應州志》輿圖州城近郊與州域山水、嘉應五屬山川治所全圖（140×140km）。</p>
-          <p>事件與地標：據光緒《嘉應州志》各卷原文、五縣市官方沿革與方志新聞史料整理 205 條帶確切年份與出處的 POI（已去重同源重複記錄）（含培風書院沿革、五華/平遠/蕉嶺治所遷徙等考訂）。點「事件地標庫」或山體彩色圖釘可檢索、篩選、直達 3D 鏡頭；A/B/C 標示坐標可靠度（C 為方志方位推定示意）。</p>
+          <p>事件與地標：據光緒《嘉應州志》各卷原文、五縣市官方沿革與方志新聞史料整理 246 條帶確切年份與出處的 POI（已剔除同址泛記重複條目；新增城外縣域、堤防、圍樓與近代史事；配實景參考圖 / 古圖裁片 / 志書書影，開源線性圖標牌自動聚合）（含培風書院沿革、五華/平遠/蕉嶺治所遷徙等考訂）。點「事件地標庫」或山體彩色圖釘可檢索、篩選、直達 3D 鏡頭；A/B/C 標示坐標可靠度（C 為方志方位推定示意）。</p>
           <p>高程：Mapzen Terrarium DEM；現代道路水系參照：Esri World Street Map。古圖配準沿用主站初配示意。</p>
           <p>垂直誇張：物理高程 5×（帶平滑封頂），紙模裙邊為 18 層檔案紙視覺示意。</p>
           <p>引擎基於 <a href="https://github.com/alexanderchen/paper-terrain" target="_blank" rel="noopener">Paper Terrain</a>（MIT License, © 2026 Alexander Chen）二次開發。</p>
@@ -419,14 +456,23 @@
           <label class="poi-chk" title="在三维山体上绘制当前筛选结果的图钉"><input id="poiPinsChk" type="checkbox" checked />山体图钉</label>
         </div>
         <div class="poi-filter-row">
-          <label class="poi-chk" title="仅显示已编入底部自动导览的事件"><input id="poiTourOnlyChk" type="checkbox" />仅导览精选</label>
+          <label class="poi-chk" title="仅显示已编入底部自动导览的事件（导览精选不受视野过滤限制）"><input id="poiTourOnlyChk" type="checkbox" />仅导览精选</label>
+          <label class="poi-chk" title="镜头推到哪里，侧栏就只列哪里的视野内事件；搜索时自动全局检索不受限"><input id="poiViewOnlyChk" type="checkbox" checked />仅当前视野内</label>
           <div style="display:flex;gap:4px;">
             <button id="poiAllCatsBtn" class="poi-mini-btn">全选类别</button>
             <button id="poiResetBtn" class="poi-mini-btn">重置筛选</button>
           </div>
         </div>
+        <div class="poi-filter-row">
+          <label class="poi-chk" title="优先显示建置治所、名桥古塔、文保地标与大事件，隐藏次要修缮节点"><input id="poiPrioOnlyChk" type="checkbox" />仅重点地标</label>
+          <select id="poiSortSel" title="列表排序方式">
+            <option value="year">按年份升序</option>
+            <option value="dist">按距镜头中心由近到远</option>
+          </select>
+          <span style="font-size:10px;color:#A79E8E;" title="屏幕间距小于33像素的邻近事件自动合并成带数字角标的图标牌，拉近镜头自动散开">自动聚合</span>
+        </div>
       </div>
-      <div class="poi-legend">坐标分级：<b>A</b> 实测/文保 · <b>B</b> 乡镇或考定参考 · <b>C</b> 方志方位里程推定（示意，非精确遗址点）。同一地标的历代沿革分别成点。</div>
+      <div class="poi-legend">图标牌区分形状：城垛=治所城池 · 书卷=学宫书院 · 殿宇=祠庙寺观 · 拱桥=桥渡堤 · 塔=古塔 · 牌坊 · 屋舍=围楼 · 人像=名人 · 双剑=兵事。<b>数字角标</b>=邻近聚合，点击选条目或推近散开。<br>坐标：<b>A</b> 实测/文保 · <b>B</b> 乡镇参考 · <b>C</b> 方志方位推定示意（非精确遗址）。</div>
       <div id="poiList" class="poi-list"></div>
       <div id="poiDetail" class="poi-detail" style="display:none;">
         <div class="poi-detail-hdr">
@@ -436,6 +482,7 @@
             <button id="poiNextBtn" class="poi-mini-btn" title="当前筛选结果中的下一条">›</button>
           </div>
         </div>
+        <div id="poiMediaWrap" class="poi-media-wrap" style="display:none;"></div>
         <div id="poiDetailText" class="poi-detail-text"></div>
         <div id="poiDetailSrc" class="poi-detail-src"></div>
         <div class="poi-detail-ops">
@@ -1683,8 +1730,11 @@ async function init() {
   const poiState = {
     cats: new Set(Object.keys(POI_CAT_META)), era: 'all', reliable: false, pinsOn: true, tourOnly: false,
     query: '', pinOnlyId: null, selectedId: null, compareEra: null,
+    viewOnly: true, prioOnly: false, sortBy: 'year',
   };
   let currentFiltered = [];
+  let viewInItems = [];
+  let listSigCache = '';
   let hoverItem = null;
   const tourIds = new Set(places.map(p => p.id).filter(Boolean));
   const tourCapSet = new Set(places.map(p => `${p.year}|${p.caption}`));
@@ -1716,10 +1766,21 @@ async function init() {
       }
       if (poiState.reliable) arr = arr.filter(it => it.tier === 'A' || it.tier === 'B');
       if (poiState.tourOnly) arr = arr.filter(isInTour);
+      if (poiState.prioOnly) arr = arr.filter(it => prioScore(it) >= 11);
       const q = poiState.query.trim().toLowerCase();
       if (q) arr = arr.filter(it => `${it.name} ${it.year} ${it.caption} ${it.detail}`.toLowerCase().includes(q));
     }
     currentFiltered = arr;
+    viewInItems = arr.filter(it => inViewportScreen(it, 6));
+    return arr;
+  }
+  function getEffectiveListItems() {
+    // Searching or browsing curated tour automatically ignores viewport-only restriction
+    const restrictView = poiState.viewOnly && !poiState.query.trim() && !poiState.tourOnly && !poiState.pinOnlyId;
+    let arr = (restrictView ? viewInItems : currentFiltered).slice();
+    if (poiState.sortBy === 'dist') {
+      arr.sort((a, b) => (Math.hypot(a.wx - tgt.lx, a.wz - tgt.lz) - Math.hypot(b.wx - tgt.lx, b.wz - tgt.lz)) || (a.yearNum - b.yearNum));
+    }
     return arr;
   }
 
@@ -1741,19 +1802,28 @@ async function init() {
     }
   }
 
-  function renderPoiList(scrollActive = false) {
+  function renderPoiList(scrollActive = false, force = false) {
+    const listItems = getEffectiveListItems();
+    const sig = listItems.map(it => it.id).join(',') + '|' + poiState.selectedId;
+    document.getElementById('poiCountLabel').textContent = `视野内 ${viewInItems.length} · 筛出 ${currentFiltered.length} / 框内 ${catalogItems.length}`;
+    document.getElementById('poiBtnCount').textContent = String(catalogItems.length);
+    if (poiState.pinOnlyId) document.getElementById('poiPinOnlyBtn').textContent = '恢复全部图钉';
+    else document.getElementById('poiPinOnlyBtn').textContent = '单点聚焦';
+    if (!force && sig === listSigCache) return;
+    listSigCache = sig;
     poiListEl.innerHTML = '';
-    if (!currentFiltered.length) {
-      poiListEl.innerHTML = '<div class="poi-empty">当前筛选条件下本框无匹配事件。<br>可放宽类别或清空关键词。</div>';
+    if (!listItems.length) {
+      poiListEl.innerHTML = '<div class="poi-empty">当前视野或筛选条件下无匹配事件。<br>可移开镜头、取消「仅当前视野内」或放宽筛选条件。</div>';
     } else {
       const frag = document.createDocumentFragment();
-      for (const it of currentFiltered) {
+      for (const it of listItems) {
         const div = document.createElement('div');
         div.className = `poi-item ${poiState.selectedId === it.id ? 'active' : ''}`;
         div.dataset.pid = it.id;
         const meta = POI_CAT_META[it.cat];
+        const imgFlag = (it.imgs && it.imgs.length) ? `<span class="poi-img-flag" title="含参考图像（点击看图片与出处）">${it.hasPhoto ? '📷' : '🗺'}</span>` : '';
         div.innerHTML = `<div class="poi-item-top"><span class="poi-item-yr">${poiEsc(it.year)}</span>` +
-          `<span class="poi-item-nm" title="${poiEsc(it.name)}"><span class="poi-cat-dot" style="background:${meta.color}"></span>${poiEsc(it.name)}</span>` +
+          `<span class="poi-item-nm" title="${poiEsc(it.name)}"><span style="color:${meta.color}">${iconSvgInner(it).replace('<svg ', '<svg style="width:12px;height:12px;vertical-align:-2px;margin-right:3px;" ')}</span>${poiEsc(it.name)}</span>` + imgFlag +
           `<span class="poi-tier t${it.tier}" title="${TIER_DESC[it.tier]}">${it.tier}</span></div>` +
           `<div class="poi-item-cap">${poiEsc(it.caption)}</div>`;
         div.onclick = () => selectPoiItem(it, true, false);
@@ -1761,21 +1831,189 @@ async function init() {
       }
       poiListEl.appendChild(frag);
     }
-    document.getElementById('poiCountLabel').textContent = `显示 ${currentFiltered.length} / 共 ${catalogItems.length} 条`;
-    document.getElementById('poiBtnCount').textContent = String(catalogItems.length);
-    if (poiState.pinOnlyId) document.getElementById('poiPinOnlyBtn').textContent = '恢复全部图钉';
-    else document.getElementById('poiPinOnlyBtn').textContent = '单点聚焦';
     if (scrollActive && poiState.selectedId) {
       const actEl = poiListEl.querySelector(`.poi-item[data-pid="${CSS.escape(poiState.selectedId)}"]`);
       if (actEl) actEl.scrollIntoView({ block: 'nearest' });
     }
   }
 
+  // ---- Open-source style SVG line icons (Lucide / MIT) & smart sub-type mapping ----
+  const POI_ICON_PATHS = {
+    pagoda: '<path d="M12 2v3"/><path d="M5 8l7-3 7 3H5z"/><path d="M7.5 8v3.5h9V8"/><path d="M4 14.5l8-3 8 3H4z"/><path d="M6.5 14.5V20h11v-5.5"/><path d="M3 20h18"/>',
+    bridge: '<path d="M2 9h20"/><path d="M3 9v9"/><path d="M21 9v9"/><path d="M3 18h18"/><path d="M7 18v-2a5 5 0 0 1 10 0v2"/><path d="M8 12h8"/>',
+    school: '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
+    temple: '<path d="M3 9.5l9-6 9 6"/><path d="M5 9.5V19"/><path d="M9.5 9.5V19"/><path d="M14.5 9.5V19"/><path d="M19 9.5V19"/><path d="M3 19.5h18"/>',
+    paifang: '<path d="M3 8.5l9-4.5 9 4.5"/><path d="M5.5 8.5h13"/><path d="M7 8.5V20"/><path d="M17 8.5V20"/><rect x="10.6" y="10.2" width="2.8" height="4.2"/><path d="M4 20h16"/>',
+    wall: '<path d="M3 20V7.5h3v2.8h3V7.5h6v2.8h3V7.5h3V20H3z"/><path d="M10 20v-5h4v5"/>',
+    house: '<path d="M4 20V9.5L12 4l8 5.5V20"/><rect x="9" y="12" width="6" height="8" rx="0.6"/>',
+    person: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.1-4.1 4-5.6 7.2-5.6s6.1 1.5 7.2 5.6"/>',
+    war: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/><path d="M5 21l-2-2"/>'
+  };
+  function iconKindOf(it) {
+    const n = it.name || '';
+    if (/塔/.test(n)) return 'pagoda';
+    if (/牌坊/.test(n)) return 'paifang';
+    if (/围|土楼|泰安楼|围龙屋/.test(n) && !/城墙|围城/.test(n)) return 'house';
+    if (it.cat === 'bridge' || /桥|渡|浮梁|河堤|于公堤|护岸|水陂/.test(n)) return 'bridge';
+    if (it.cat === 'school' || /书院|学宫|学堂|社学|义学|考棚/.test(n)) return 'school';
+    if (it.cat === 'temple' || /祠|庙|寺|庵|观|坛/.test(n)) return 'temple';
+    if (it.cat === 'war' || /战役|寇|兵|起义|战斗|陷|攻城/.test(n)) return 'war';
+    if (it.cat === 'person' || /故居|旧居|纪念园|移民纪念/.test(n)) return 'person';
+    if (it.cat === 'admin') {
+      if (/围|楼$|围龙|土楼/.test(n) && !/城墙|建城|筑城/.test(n)) return 'house';
+      return 'wall';
+    }
+    return 'wall';
+  }
+  function iconSvgInner(it) {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${POI_ICON_PATHS[iconKindOf(it)] || POI_ICON_PATHS.wall}</svg>`;
+  }
+  function prioScore(it) {
+    let s = 0;
+    if (it.hasPhoto) s += 5;
+    if (it.tier === 'A') s += 6; else if (it.tier === 'B') s += 2;
+    if (it.cat === 'admin' || it.cat === 'war') s += 3;
+    if (/(始置|始建|置县|建县|治于|治今|迁治|复县|城墙|砖城|州学始建|定名|升嘉应|战役|牌坊|纪念堂|文庙|于公堤)/.test(it.name)) s += 6;
+    if (/(重修|修葺|小修|补葺|火毁|毁于火|水毁|增修)/.test(it.name)) s -= 3;
+    return s;
+  }
+  function inViewportScreen(it, pad = 8) {
+    const s = pinScreenPos(it);
+    if (!s) return false;
+    return s.x >= pad && s.x <= window.innerWidth - pad && s.y >= 48 && s.y <= window.innerHeight - 80;
+  }
+  // Icon badge DOM pool (screen-space SVG cards above thin 3D ink stems)
+  let iconLayerEl = document.getElementById('poiIconLayer');
+  if (iconLayerEl) iconLayerEl.remove();
+  iconLayerEl = document.createElement('div');
+  iconLayerEl.id = 'poiIconLayer';
+  document.body.appendChild(iconLayerEl);
+  const badgePool = [];
+  const badgePoolSize = Math.min(240, catalogItems.length + 16);
+  for (let i = 0; i < badgePoolSize; i++) {
+    const b = document.createElement('div');
+    b.className = 'poi-badge';
+    b.style.display = 'none';
+    b._key = '';
+    iconLayerEl.appendChild(b);
+    badgePool.push(b);
+  }
+  let currentClusters = [];
+  let clustersDirty = true;
+  const CLUSTER_RADIUS_PX = 33;
+
+  function rebuildClusters() {
+    clustersDirty = false;
+    currentClusters = [];
+    if (!poiState.pinsOn) return;
+    const cand = currentFiltered.filter(it => inViewportScreen(it, -40));
+    // High priority representatives win crowded screen space first
+    cand.sort((a, b) => (prioScore(b) - prioScore(a)) || (a.yearNum - b.yearNum));
+    const reps = [];
+    const candsXY = cand.map(it => ({ it, s: pinScreenPos(it) }));
+    for (const { it, s } of candsXY) {
+      if (!s) continue;
+      let found = null;
+      for (const cl of reps) {
+        if (Math.hypot(cl.sx - s.x, cl.sy - s.y) < CLUSTER_RADIUS_PX) { found = cl; break; }
+      }
+      if (found) found.members.push(it);
+      else {
+        const cl = { rep: it, members: [it], sx: s.x, sy: s.y };
+        it._clusterMembers = [it];
+        reps.push(cl);
+      }
+    }
+    for (const cl of reps) cl.rep._clusterMembers = cl.members;
+    currentClusters = reps;
+  }
+
+  function syncBadgeDOM() {
+    if (!poiState.pinsOn || studioActive) {
+      for (const b of badgePool) b.style.display = 'none';
+      return;
+    }
+    const canvasR = canvas.getBoundingClientRect();
+    let used = 0;
+    for (const cl of currentClusters) {
+      if (used >= badgePool.length) break;
+      const s = pinScreenPos(cl.rep);
+      if (!s) continue;
+      if (s.x < canvasR.left - 18 || s.x > canvasR.right + 18 || s.y < canvasR.top - 18 || s.y > canvasR.bottom + 18) continue;
+      const b = badgePool[used++];
+      b.style.display = 'flex';
+      b.style.transform = `translate3d(${Math.round(s.x - 14)}px, ${Math.round(s.y - 14)}px, 0)`;
+      const cnt = cl.members.length;
+      const isSel = (activePlace && cl.members.some(m => m.pl === activePlace));
+      const isHover = (hoverItem && cl.members.includes(hoverItem));
+      const bKey = `${cl.rep.id}|${cnt}|${isSel ? 1 : 0}|${isHover ? 1 : 0}`;
+      if (b._key !== bKey) {
+        b._key = bKey;
+        b.style.setProperty('--cat', POI_CAT_META[cl.rep.cat].color);
+        b.className = `poi-badge${isSel ? ' active' : ''}${isHover ? ' hover' : ''}`;
+        b.innerHTML = iconSvgInner(cl.rep) + (cnt > 1 ? `<span class="poi-badge-cnt">${cnt > 99 ? '99+' : cnt}</span>` : '');
+      }
+    }
+    for (let i = used; i < badgePool.length; i++) {
+      if (badgePool[i].style.display !== 'none') badgePool[i].style.display = 'none';
+    }
+  }
+
+  // ---- POI Media Loader (local photos + historical map crops + gazetteer scans) ----
+  const pmWrapEl = document.getElementById('poiMediaWrap');
+  let poiLightboxEl = document.getElementById('poiLightbox');
+  if (poiLightboxEl) poiLightboxEl.remove();
+  poiLightboxEl = document.createElement('div');
+  poiLightboxEl.id = 'poiLightbox';
+  poiLightboxEl.innerHTML = `<img id="poiLightboxImg" alt="POI reference image"><div id="poiLightboxCap"></div><div id="poiLightboxHint">点击任意处或按 Esc 关闭大图</div>`;
+  document.body.appendChild(poiLightboxEl);
+  poiLightboxEl.addEventListener('click', e => { e.stopPropagation(); poiLightboxEl.classList.remove('show'); }, { signal });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && poiLightboxEl.classList.contains('show')) {
+      e.stopImmediatePropagation(); poiLightboxEl.classList.remove('show');
+    }
+  }, { capture: true, signal });
+
+  function openPoiLightbox(src, capHtml) {
+    document.getElementById('poiLightboxImg').src = src;
+    document.getElementById('poiLightboxCap').innerHTML = capHtml;
+    poiLightboxEl.classList.add('show');
+  }
+
+  function renderPoiMedia(it) {
+    const imgs = (it && it.imgs) || [];
+    if (!it || !imgs.length) { pmWrapEl.style.display = 'none'; pmWrapEl.innerHTML = ''; return; }
+    let idx = Number.isInteger(it._imgIdx) ? it._imgIdx : 0;
+    if (idx >= imgs.length) idx = 0;
+    it._imgIdx = idx;
+    const cur = imgs[idx];
+    pmWrapEl.style.display = '';
+    const tabsHtml = imgs.length > 1
+      ? `<div class="poi-media-tabs">${imgs.map((im, i) => `<button type="button" class="poi-media-tab${i===idx?' on':''}" data-midx="${i}">${poiEsc(im.label)}</button>`).join('')}</div>` : '';
+    const linkHtml = cur.link ? `<a href="${poiEsc(cur.link)}" target="_blank" rel="noopener" title="打开图片来源网页">来源网页 ↗</a>` : '';
+    pmWrapEl.innerHTML =
+      `<div class="poi-media-imgbox" title="点击放大查看高清图"><img class="${cur.type==='scan'?'is-scan':''}" src="${poiEsc(cur.src)}" loading="lazy" alt="${poiEsc(cur.label)}"><span class="poi-media-zoom">点击放大 🔍</span></div>` +
+      tabsHtml +
+      `<div class="poi-media-cap">${poiEsc(cur.note || cur.label)}${linkHtml}</div>`;
+    const imgEl = pmWrapEl.querySelector('img');
+    imgEl.onerror = () => { pmWrapEl.style.display = 'none'; };
+    pmWrapEl.querySelector('.poi-media-imgbox').onclick = () => {
+      openPoiLightbox(cur.src, `${poiEsc(cur.note || cur.label)}${linkHtml}`);
+    };
+    // Prevent opening lightbox when clicking source link in lightbox cap
+    pmWrapEl.querySelectorAll('.poi-media-tab').forEach(btn => {
+      btn.onclick = e => { e.stopPropagation(); it._imgIdx = Number(btn.dataset.midx); renderPoiMedia(it); };
+    });
+    const capLink = pmWrapEl.querySelector('.poi-media-cap a');
+    if (capLink) capLink.onclick = e => e.stopPropagation();
+  }
+
   const tmpMatObj = new THREE.Object3D();
   const tmpColObj = new THREE.Color();
   let pinDrawList = [];
   function updatePinInstances() {
-    const draw = poiState.pinsOn ? currentFiltered : [];
+    rebuildClusters();
+    const draw = poiState.pinsOn ? currentClusters.map(cl => cl.rep) : [];
     pinDrawList = draw;
     pinGroup.visible = draw.length > 0;
     const n = Math.min(draw.length, pinCap);
@@ -1784,15 +2022,10 @@ async function init() {
       tmpMatObj.position.set(it.wx, it.wy + pinStemH * 0.5, it.wz);
       tmpMatObj.scale.set(1, 1, 1); tmpMatObj.rotation.set(0, 0, 0); tmpMatObj.updateMatrix();
       stemIM.setMatrixAt(i, tmpMatObj.matrix);
-      tmpMatObj.position.set(it.wx, it.wy + pinStemH, it.wz); tmpMatObj.updateMatrix();
-      ballIM.setMatrixAt(i, tmpMatObj.matrix);
-      tmpColObj.set((hoverItem === it) ? '#FFFFFF' : POI_CAT_META[it.cat].color);
-      ballIM.setColorAt(i, tmpColObj);
     }
-    stemIM.count = n; ballIM.count = n;
+    stemIM.count = n; ballIM.count = 0; ballIM.visible = false;
     stemIM.instanceMatrix.needsUpdate = true;
-    ballIM.instanceMatrix.needsUpdate = true;
-    if (ballIM.instanceColor) ballIM.instanceColor.needsUpdate = true;
+    syncBadgeDOM();
   }
 
   function refreshPoiUI(scrollActive = false) {
@@ -1808,6 +2041,7 @@ async function init() {
     document.getElementById('poiDetailTitle').innerHTML =
       `<span class="yr">${poiEsc(it.year)}</span>${poiEsc(it.name)} <span class="poi-tier t${it.tier}" title="${TIER_DESC[it.tier]}">${it.tier}</span>`;
     document.getElementById('poiDetailText').textContent = it.detail || it.caption || '（无详细考证）';
+    renderPoiMedia(it);
     document.getElementById('poiDetailSrc').textContent =
       `出处：${it.src || '待考'} ｜ 类别：${POI_CAT_META[it.cat].label} ｜ 经纬：${Number(it.lon).toFixed(4)}, ${Number(it.lat).toFixed(4)}`;
     document.getElementById('poiModernBtn').textContent = poiState.compareEra ? '切回古图对照' : '现代图对照';
@@ -1840,7 +2074,8 @@ async function init() {
     }
   };
 
-  // Frame hook: active site ring follows focus and gently pulses
+  // Frame hook: active site ring + icon badges LOD & camera-viewport list sync
+  let lastCamTick = 0, lastCamKey = '', lastClusterTick = 0;
   poiFrameHook = now => {
     if (activePlace) {
       activeRing.visible = true;
@@ -1850,6 +2085,39 @@ async function init() {
       activeRing.scale.setScalar(pulse);
     } else {
       activeRing.visible = false;
+    }
+    // Recompute screen-space clusters periodically (smooth while camera flies, crisp after settling)
+    const camKey = `${tgt.dist.toFixed(3)}|${tgt.lx.toFixed(3)}|${tgt.lz.toFixed(3)}|${tgt.elev.toFixed(2)}|${tgt.azim.toFixed(3)}`;
+    const camMoving = camKey !== lastCamKey;
+    if (now - lastClusterTick > (camMoving ? 75 : 220)) {
+      lastClusterTick = now;
+      lastCamKey = camKey;
+      rebuildClusters();
+      // Update thin ink stems to follow cluster reps only
+      const draw = poiState.pinsOn ? currentClusters.map(cl => cl.rep) : [];
+      pinDrawList = draw;
+      pinGroup.visible = draw.length > 0;
+      const n = Math.min(draw.length, pinCap);
+      for (let i = 0; i < n; i++) {
+        const it = draw[i];
+        tmpMatObj.position.set(it.wx, it.wy + pinStemH * 0.5, it.wz);
+        tmpMatObj.scale.set(1, 1, 1); tmpMatObj.rotation.set(0, 0, 0); tmpMatObj.updateMatrix();
+        stemIM.setMatrixAt(i, tmpMatObj.matrix);
+      }
+      stemIM.count = n; ballIM.count = 0; ballIM.visible = false;
+      stemIM.instanceMatrix.needsUpdate = true;
+    }
+    syncBadgeDOM();
+    // Throttled sidebar refresh when camera range changes (only rebuild DOM if item set changed)
+    if (now - lastCamTick > 320) {
+      lastCamTick = now;
+      if (isDrawerOpen() && (poiState.viewOnly || poiState.sortBy === 'dist')) {
+        computeFiltered();
+        renderPoiList(false, false);
+      } else if (isDrawerOpen()) {
+        viewInItems = currentFiltered.filter(it => inViewportScreen(it, 6));
+        document.getElementById('poiCountLabel').textContent = `视野内 ${viewInItems.length} · 筛出 ${currentFiltered.length} / 框内 ${catalogItems.length}`;
+      }
     }
   };
 
@@ -1893,6 +2161,10 @@ async function init() {
     poiSearchEl.value = ''; document.getElementById('poiEraSel').value = 'all';
     document.getElementById('poiReliableChk').checked = false; document.getElementById('poiTourOnlyChk').checked = false;
     document.getElementById('poiPinsChk').checked = true;
+    poiState.viewOnly = false; poiState.prioOnly = false; poiState.sortBy = 'year';
+    document.getElementById('poiViewOnlyChk').checked = false;
+    document.getElementById('poiPrioOnlyChk').checked = false;
+    document.getElementById('poiSortSel').value = 'year';
     renderPoiChips(); refreshPoiUI(false);
   };
   document.getElementById('poiPinOnlyBtn').onclick = () => {
@@ -1953,7 +2225,7 @@ async function init() {
     const h = hits.length ? hits[0].it : null;
     if (h !== hoverItem) { hoverItem = h; updatePinInstances(); }
     if (h) {
-      const nearCount = hits.length;
+      const nearCount = (h._clusterMembers && h._clusterMembers.length) || 1;
       poiTipEl.innerHTML = `<div><span style="color:${POI_CAT_META[h.cat].color};">●</span> ${poiEsc(h.year)} ${poiEsc(h.name)}</div><div class="sub">${nearCount > 1 ? `此处附近 ${nearCount} 条事件，点击查看列表` : '点击查看考证与出处'}</div>`;
       poiTipEl.style.left = `${Math.min(window.innerWidth - 300, e.clientX + 14)}px`;
       poiTipEl.style.top = `${Math.min(window.innerHeight - 70, e.clientY + 14)}px`;
@@ -1974,23 +2246,33 @@ async function init() {
     if (e.target !== canvas) return;
     if (!pointerDownXY || Math.hypot(e.clientX - pointerDownXY.x, e.clientY - pointerDownXY.y) > 5) return;
     if (poiMenuEl.classList.contains('show')) { poiMenuEl.classList.remove('show'); return; }
-    const hits = pickPinsAt(e.clientX, e.clientY, 15);
+    const hits = pickPinsAt(e.clientX, e.clientY, 16);
     if (!hits.length) return;
-    // Intercept before original window.onmouseup so it doesn't clearPlacePin or leave stale drag state
     e.stopImmediatePropagation();
     drag = null;
     poiTipEl.classList.remove('show');
-    if (hits.length === 1) {
-      selectPoiItem(hits[0].it, true, true);
+    const clickedIt = hits[0].it;
+    const members = (clickedIt._clusterMembers && clickedIt._clusterMembers.length ? clickedIt._clusterMembers : [clickedIt]).slice().sort((a, b) => a.yearNum - b.yearNum);
+    if (members.length === 1) {
+      selectPoiItem(clickedIt, true, true);
       return;
     }
-    // Multiple nearby events at same spot: show a compact chooser list
-    poiMenuEl.innerHTML = `<div class="pin-cluster-hdr">此位置附近有 ${hits.length} 条事件（按年份排序）：</div>`;
-    hits.slice(0, 24).sort((a, b) => a.it.yearNum - b.it.yearNum).forEach(h => {
+    // Clustered badge clicked: show member list plus one-click zoom-in to disperse pins
+    poiMenuEl.innerHTML = `<div class="pin-cluster-hdr">此图标牌聚合了附近 ${members.length} 条事件（按年份排序）：</div>` +
+      `<button type="button" class="poi-cluster-zoombtn">🔍 推近镜头到此组位置，自动散开图标牌</button>`;
+    const zb = poiMenuEl.querySelector('.poi-cluster-zoombtn');
+    zb.onclick = ev => {
+      ev.stopPropagation();
+      poiMenuEl.classList.remove('show');
+      const rep = clickedIt.pl;
+      tgt.lx = rep.xKm * KM_TO_WORLD; tgt.lz = rep.zKm * KM_TO_WORLD; tgt.ly = 0;
+      tgt.dist = Math.max(2.0, Math.min(4.2, tgt.dist * 0.38)); tgt.elev = 30;
+    };
+    members.slice(0, 40).forEach(m => {
       const d = document.createElement('div');
       d.className = 'pin-cluster-item';
-      d.innerHTML = `<span class="yr">${poiEsc(h.it.year)}</span><span style="color:${POI_CAT_META[h.it.cat].color};">●</span> ${poiEsc(h.it.name)}`;
-      d.onclick = ev => { ev.stopPropagation(); poiMenuEl.classList.remove('show'); selectPoiItem(h.it, true, true); };
+      d.innerHTML = `<span class="yr">${poiEsc(m.year)}</span><span style="color:${POI_CAT_META[m.cat].color};">●</span> ${poiEsc(m.name)}`;
+      d.onclick = ev => { ev.stopPropagation(); poiMenuEl.classList.remove('show'); selectPoiItem(m, true, true); };
       poiMenuEl.appendChild(d);
     });
     poiMenuEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 282, e.clientX - 120))}px`;
@@ -1998,9 +2280,40 @@ async function init() {
     poiMenuEl.classList.add('show');
   }, { capture: true, signal });
 
+  // Bind v6 LOD / viewport / sorting controls
+  document.getElementById('poiViewOnlyChk').addEventListener('change', e => {
+    poiState.viewOnly = e.target.checked;
+    computeFiltered(); renderPoiList(false, true);
+  }, { signal });
+  document.getElementById('poiPrioOnlyChk').addEventListener('change', e => {
+    poiState.prioOnly = e.target.checked;
+    refreshPoiUI(false); renderPoiList(false, true);
+  }, { signal });
+  document.getElementById('poiSortSel').addEventListener('change', e => {
+    poiState.sortBy = e.target.value;
+    renderPoiList(false, true);
+  }, { signal });
+
+  // Load local POI media index once globally and attach to catalog items
+  if (!window.__poiMediaDataPromise) {
+    window.__poiMediaDataPromise = fetch('poi_media.json').then(r => r.json()).then(j => j.entries || {}).catch(() => ({}));
+  }
+  window.__poiMediaDataPromise.then(entriesMap => {
+    for (const it of catalogItems) {
+      const arr = entriesMap[`${it.name}|${it.yearNum}`] || [];
+      it.imgs = arr;
+      it.hasPhoto = arr.some(x => x.type === 'photo');
+    }
+    renderPoiList(false, true);
+    const sel = catalogItems.find(c => c.id === poiState.selectedId);
+    if (sel) renderPoiDetail(sel);
+  });
+
   // Initial catalog UI build (3D pins default ON so full density is immediately visible on the terrain)
   renderPoiChips();
   refreshPoiUI(false);
+  listSigCache = '';
+  renderPoiList(false, true);
   document.getElementById('poiBtnCount').textContent = String(catalogItems.length);
   if (!thumbMode && poiDrawerBtn) poiDrawerBtn.style.display = 'inline-flex';
   // ==================== End Full POI Catalog Drawer & Pins ====================
@@ -2529,6 +2842,7 @@ async function init() {
     canvas.style.touchAction = '';
     onPlaceFocusedHook = null; poiFrameHook = null;
     stemGeo.dispose(); stemMat.dispose(); ballGeo.dispose(); ballMat.dispose();
+    document.getElementById('poiIconLayer')?.remove(); document.getElementById('poiLightbox')?.remove();
     activeRing.geometry.dispose(); activeRing.material.dispose();
     document.getElementById('poiDrawer')?.classList.remove('show');
     const pdb = document.getElementById('poiDrawerBtn'); if (pdb) pdb.style.display = 'none';
