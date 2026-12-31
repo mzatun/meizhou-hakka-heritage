@@ -50,8 +50,8 @@ export async function mountHomeGallery({
   const GRID_STRIDE_X = SLAB_SIZE + 1.85;
   const GRID_STRIDE_Z = SLAB_SIZE + 3.65;
   const VIEW_KEY = 'paperTerrain.homeView';
-  let viewMode = 'row';
-  try { if (localStorage.getItem(VIEW_KEY) === 'grid') viewMode = 'grid'; } catch {}
+  let viewMode = placesList.length >= 4 ? 'grid' : 'row';
+  try { const sv = localStorage.getItem(VIEW_KEY); if (sv === 'grid' || sv === 'row') viewMode = sv; } catch {}
 
   const ac = new AbortController();
   const { signal } = ac;

@@ -184,6 +184,77 @@
     .about-pop, .settings-pop { width: min(268px, calc(100vw - 24px)); }
     .pace-pop { width: min(264px, calc(100vw - 24px)); }
   }
+
+  /* ---- POI Catalog Drawer & 3D Pins ---- */
+  #poiDrawerBtn { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border: 1px solid rgba(255,255,255,0.16); font-size: 12px; color: #F1ECE2; border-radius: 6px; cursor: pointer; white-space: nowrap; font-family: inherit; background: rgba(28,26,23,0.56); backdrop-filter: blur(14px); }
+  #poiDrawerBtn:hover { background: rgba(46,42,36,0.72); }
+  #poiDrawerBtn em { font-style: normal; font-size: 11px; color: #E5B366; font-weight: 600; }
+  #poiDrawerBtn.active { border-color: rgba(229,179,102,0.6); color: #F4C77B; }
+  .poi-drawer { position: fixed; top: 54px; right: 12px; bottom: 84px; width: 368px; max-width: calc(100vw - 24px); z-index: 45; display: flex; flex-direction: column; border-radius: 12px; background: rgba(22,21,19,0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.13); box-shadow: 0 14px 42px rgba(0,0,0,0.42); color: #E9E3D6; font-size: 12px; overflow: hidden; transform: translateX(calc(100% + 28px)); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .26s cubic-bezier(.2,.8,.2,1), opacity .2s ease, visibility 0s linear .26s; }
+  .poi-drawer.show { transform: translateX(0); opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  .poi-hdr { display: flex; align-items: center; justify-content: space-between; padding: 11px 13px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .poi-hdr-title { font-weight: 600; font-size: 13.5px; letter-spacing: .3px; color: #F3EDE2; }
+  .poi-hdr-count { margin-left: 7px; font-size: 11px; color: #E5B366; font-weight: 500; }
+  .poi-close { border: none; background: rgba(255,255,255,0.07); color: #D8D1C4; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1; }
+  .poi-close:hover { background: rgba(255,255,255,0.16); }
+  .poi-ctrl { padding: 9px 12px 7px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 7px; }
+  .poi-search { width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 7px; padding: 6px 9px; color: #F2ECE0; font-size: 12px; outline: none; font-family: inherit; }
+  .poi-search:focus { border-color: rgba(229,179,102,0.65); }
+  .poi-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .poi-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 7px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #BDB5A7; cursor: pointer; font-family: inherit; }
+  .poi-chip .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .poi-chip.on { background: rgba(229,179,102,0.16); border-color: rgba(229,179,102,0.5); color: #F5EBD8; }
+  .poi-chip i { font-style: normal; font-size: 10px; opacity: .72; }
+  .poi-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: #C9C1B2; flex-wrap: wrap; }
+  .poi-filter-row select { background: #262420; color: #E9E3D6; border: 1px solid rgba(255,255,255,0.14); border-radius: 5px; font-size: 11px; padding: 2px 4px; font-family: inherit; outline: none; }
+  .poi-chk { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; white-space: nowrap; }
+  .poi-chk input { accent-color: #DDA450; margin: 0; }
+  .poi-legend { padding: 6px 12px; font-size: 10.5px; line-height: 1.48; color: #AFA697; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); }
+  .poi-legend b { color: #E5B366; font-weight: 600; }
+  .poi-list { flex: 1; overflow-y: auto; padding: 6px 8px; min-height: 60px; }
+  .poi-list::-webkit-scrollbar, .poi-detail-text::-webkit-scrollbar { width: 5px; }
+  .poi-list::-webkit-scrollbar-thumb, .poi-detail-text::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+  .poi-item { padding: 7px 8px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; margin-bottom: 3px; transition: background .12s; }
+  .poi-item:hover { background: rgba(255,255,255,0.06); }
+  .poi-item.active { background: rgba(229,179,102,0.14); border-color: rgba(229,179,102,0.45); }
+  .poi-item-top { display: flex; align-items: baseline; gap: 6px; }
+  .poi-item-yr { font-size: 11px; color: #E5B366; font-weight: 600; font-variant-numeric: tabular-nums; flex-shrink: 0; max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
+  .poi-item-nm { font-size: 12px; color: #F1ECE1; font-weight: 500; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .poi-tier { font-size: 9.5px; padding: 0 4px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.18); color: #CFC8BA; flex-shrink: 0; line-height: 14px; }
+  .poi-tier.tA { color: #7ED6A2; border-color: rgba(126,214,162,0.4); }
+  .poi-tier.tB { color: #E8C16B; border-color: rgba(232,193,107,0.4); }
+  .poi-tier.tC { color: #B9B2A4; }
+  .poi-item-cap { margin-top: 3px; font-size: 11px; line-height: 1.42; color: #B9B1A3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .poi-cat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .poi-empty { text-align: center; color: #8F877A; padding: 24px 10px; font-size: 12px; }
+  .poi-detail { border-top: 1px solid rgba(255,255,255,0.11); padding: 9px 12px 10px; background: rgba(14,13,12,0.72); flex-shrink: 0; }
+  .poi-detail-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+  .poi-detail-title { font-size: 12.5px; font-weight: 600; color: #F5EFE2; line-height: 1.35; }
+  .poi-detail-title .yr { color: #E5B366; margin-right: 5px; }
+  .poi-nav-mini { display: flex; gap: 3px; flex-shrink: 0; }
+  .poi-mini-btn { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #DED6C7; border-radius: 4px; font-size: 10.5px; padding: 2px 6px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .poi-mini-btn:hover { background: rgba(255,255,255,0.15); color: #FFF; }
+  .poi-detail-text { max-height: 74px; overflow-y: auto; font-size: 11.2px; line-height: 1.52; color: #D6CEBF; }
+  .poi-detail-src { margin-top: 5px; font-size: 10px; line-height: 1.4; color: #968E80; }
+  .poi-detail-ops { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .poi-op-btn { background: rgba(229,179,102,0.12); border: 1px solid rgba(229,179,102,0.34); color: #F1CB86; border-radius: 5px; font-size: 10.5px; padding: 3px 7px; cursor: pointer; font-family: inherit; }
+  .poi-op-btn:hover { background: rgba(229,179,102,0.24); }
+  .poi-op-btn.gray { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.14); color: #CFC8BA; }
+  .pin-hover-tip { position: fixed; z-index: 60; pointer-events: none; background: rgba(20,19,17,0.92); color: #F3EDE0; font-size: 11.5px; padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); max-width: 300px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0,0,0,0.35); display: none; }
+  .pin-hover-tip.show { display: block; }
+  .pin-hover-tip .sub { color: #E5B366; font-size: 10.5px; margin-top: 2px; }
+  .pin-cluster-menu { position: fixed; z-index: 65; width: 272px; max-height: 260px; overflow-y: auto; border-radius: 10px; background: rgba(24,22,20,0.95); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 10px 30px rgba(0,0,0,0.48); padding: 5px; display: none; backdrop-filter: blur(16px); }
+  .pin-cluster-menu.show { display: block; }
+  .pin-cluster-hdr { font-size: 10.5px; color: #B8B0A1; padding: 4px 7px 6px; }
+  .pin-cluster-item { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 11.5px; color: #EFE9DD; line-height: 1.35; }
+  .pin-cluster-item:hover { background: rgba(229,179,102,0.18); }
+  .pin-cluster-item .yr { color: #E5B366; margin-right: 6px; font-weight: 600; }
+  @media (max-width: 860px) {
+    .poi-drawer { top: 96px; bottom: 72px; right: 8px; width: min(92vw, 352px); }
+    #poiDrawerBtn span { display: none; }
+    #poiDrawerBtn { padding: 0 8px; }
+  }
+
 </style>
 </head>
 <body>
@@ -226,6 +297,7 @@
         </button>
       </div>
       <button id="studioToggleBtn" class="glass studio-toggle-btn" title="Frame & export video" style="display:none;"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18-5.5 5.5 1.41 1.41L11 5.83V16h2V5.83l3.09 3.08L17.5 7.5 12 2z"/></svg><span>Export</span></button>
+      <button id="poiDrawerBtn" class="glass" title="打开全量事件与地标索引（含出处与坐标分级）" style="display:none;">📜 <span>事件地标库</span> <em id="poiBtnCount"></em></button>
       <button id="muteBtn" class="glass icon-btn" title="Mute / Unmute audio" style="width:32px;height:32px;border:1px solid rgba(255,255,255,0.12);"></button>
       <div class="settings-wrap">
         <button id="settingsBtn" class="glass icon-btn" title="Display & Performance Settings" style="width:32px;height:32px;border:1px solid rgba(255,255,255,0.12);">
@@ -249,8 +321,9 @@
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-4h2v2h-2v-2zm1.61-9.96c-2.06-.3-3.88.97-4.43 2.79-.18.58.26 1.17.87 1.17h.2c.41 0 .74-.29.88-.67.32-.89 1.27-1.5 2.3-1.28.95.2 1.65 1.13 1.57 2.1-.1 1.34-1.62 1.63-2.45 2.88-.18.29-.29.66-.29 1.07h2c0-.42.11-.77.28-1.07.17-.29.42-.56.66-.81.96-.91 2.26-1.65 1.99-3.56-.24-1.74-1.61-3.21-3.35-3.47z"/></svg>
         </button>
         <div id="aboutPop" class="glass about-pop">
-          <p>三個梅州樣區：1935《梅縣市區全圖》老城、1901 光緒《嘉應州志》輿圖州城與陰那山。</p>
-          <p>高程：Mapzen Terrarium DEM（含裁剪對齊灰度圖 dem_gray.png）；現代道路水系參照：Esri World Street Map（該區最高有效級別 z14）。古圖配準沿用主站初配示意。</p>
+          <p>四個梅州樣區：1935《梅縣市區全圖》老城、1901 光緒《嘉應州志》輿圖州城近郊與州域山水、嘉應五屬山川治所全圖（140×140km）。</p>
+          <p>事件與地標：據光緒《嘉應州志》各卷原文、五縣市官方沿革與方志新聞史料整理 205 條帶確切年份與出處的 POI（已去重同源重複記錄）（含培風書院沿革、五華/平遠/蕉嶺治所遷徙等考訂）。點「事件地標庫」或山體彩色圖釘可檢索、篩選、直達 3D 鏡頭；A/B/C 標示坐標可靠度（C 為方志方位推定示意）。</p>
+          <p>高程：Mapzen Terrarium DEM；現代道路水系參照：Esri World Street Map。古圖配準沿用主站初配示意。</p>
           <p>垂直誇張：物理高程 5×（帶平滑封頂），紙模裙邊為 18 層檔案紙視覺示意。</p>
           <p>引擎基於 <a href="https://github.com/alexanderchen/paper-terrain" target="_blank" rel="noopener">Paper Terrain</a>（MIT License, © 2026 Alexander Chen）二次開發。</p>
           <div class="about-keys">
@@ -325,6 +398,58 @@
         </button>
       </div>
     </div>
+    <!-- Full POI & Historical Event Catalog Drawer -->
+    <aside id="poiDrawer" class="poi-drawer" aria-label="梅州事件与地标库">
+      <div class="poi-hdr">
+        <div><span class="poi-hdr-title">📜 事件与地标库</span><span id="poiCountLabel" class="poi-hdr-count"></span></div>
+        <button id="poiCloseBtn" class="poi-close" title="收起（Esc）">×</button>
+      </div>
+      <div class="poi-ctrl">
+        <input id="poiSearch" class="poi-search" type="search" placeholder="搜地名 / 书院 / 人物 / 桥名 / 年份…" autocomplete="off" />
+        <div id="poiCatChips" class="poi-chips"></div>
+        <div class="poi-filter-row">
+          <select id="poiEraSel" title="按历史时期筛选">
+            <option value="all">全部时期</option>
+            <option value="pre1644">明及以前（≤1644）</option>
+            <option value="qing">清代（1644–1911）</option>
+            <option value="roc">民国（1912–1949）</option>
+            <option value="prc">1949 年以后</option>
+          </select>
+          <label class="poi-chk" title="只看实测或乡镇参考坐标（隐藏方志推定示意点）"><input id="poiReliableChk" type="checkbox" />仅 A/B 级坐标</label>
+          <label class="poi-chk" title="在三维山体上绘制当前筛选结果的图钉"><input id="poiPinsChk" type="checkbox" checked />山体图钉</label>
+        </div>
+        <div class="poi-filter-row">
+          <label class="poi-chk" title="仅显示已编入底部自动导览的事件"><input id="poiTourOnlyChk" type="checkbox" />仅导览精选</label>
+          <div style="display:flex;gap:4px;">
+            <button id="poiAllCatsBtn" class="poi-mini-btn">全选类别</button>
+            <button id="poiResetBtn" class="poi-mini-btn">重置筛选</button>
+          </div>
+        </div>
+      </div>
+      <div class="poi-legend">坐标分级：<b>A</b> 实测/文保 · <b>B</b> 乡镇或考定参考 · <b>C</b> 方志方位里程推定（示意，非精确遗址点）。同一地标的历代沿革分别成点。</div>
+      <div id="poiList" class="poi-list"></div>
+      <div id="poiDetail" class="poi-detail" style="display:none;">
+        <div class="poi-detail-hdr">
+          <div id="poiDetailTitle" class="poi-detail-title"></div>
+          <div class="poi-nav-mini">
+            <button id="poiPrevBtn" class="poi-mini-btn" title="当前筛选结果中的上一条">‹</button>
+            <button id="poiNextBtn" class="poi-mini-btn" title="当前筛选结果中的下一条">›</button>
+          </div>
+        </div>
+        <div id="poiDetailText" class="poi-detail-text"></div>
+        <div id="poiDetailSrc" class="poi-detail-src"></div>
+        <div class="poi-detail-ops">
+          <button id="poiModernBtn" class="poi-op-btn">现代图对照</button>
+          <button class="poi-op-btn gray poi-dist-btn" data-mode="near">近景</button>
+          <button class="poi-op-btn gray poi-dist-btn" data-mode="mid">中景</button>
+          <button class="poi-op-btn gray poi-dist-btn" data-mode="far">全景</button>
+          <button id="poiPinOnlyBtn" class="poi-op-btn gray" title="只显示当前这一条图钉，再次点击恢复筛选图钉">单点聚焦</button>
+        </div>
+      </div>
+    </aside>
+    <div id="pinHoverTip" class="pin-hover-tip"></div>
+    <div id="pinClusterMenu" class="pin-cluster-menu"></div>
+
   </main>
 </div>
 
@@ -339,7 +464,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (e0, e1, x) => { const d = e1 - e0; const t = clamp01(Math.abs(d) < 1e-9 ? (x >= e0 ? 1 : 0) : (x - e0) / d); return t * t * (3 - 2 * t); };
 const easeInOut = t => { const u = clamp01(t); return u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2; };
 const loadImage = url => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = url; });
-const parseYearNum = s => { const m = String(s || '').match(/\d{4}/); return m ? parseInt(m[0], 10) : 1600; };
+const parseYearNum = s => { const m = String(s || '').match(/\d{3,4}/); return m ? parseInt(m[0], 10) : 1600; };
 
 async function discoverPlaces() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -562,6 +687,10 @@ async function init() {
     document.getElementById('mapNavCtrl')?.classList.remove('show');
     const studioBtn = document.getElementById('studioToggleBtn');
     if (studioBtn) studioBtn.style.display = 'none';
+    document.getElementById('poiDrawerBtn')?.setAttribute('style', 'display:none;');
+    document.getElementById('poiDrawer')?.classList.remove('show');
+    document.getElementById('pinHoverTip')?.classList.remove('show');
+    document.getElementById('pinClusterMenu')?.classList.remove('show');
     const consoleSlot = document.getElementById('studioConsoleSlot');
     if (consoleSlot) consoleSlot.innerHTML = '';
     if (brandMark) brandMark.classList.add('on-home');
@@ -932,10 +1061,11 @@ async function init() {
   const cam = handoffCam ? { ...handoffCam } : { ...restCam };
   if (thumbMode) {
     camera.fov = 32.5; camera.updateProjectionMatrix();
-    document.querySelectorAll('.top-left, .top-center, .top-right, #horizonDock').forEach(el => { el.style.display = 'none'; });
+    document.querySelectorAll('.top-left, .top-center, .top-right, #horizonDock, #poiDrawer, #poiDrawerBtn').forEach(el => { el.style.display = 'none'; });
   }
   const tgt = { ...restCam };
   let activePlace = null, dimAlpha = 0, targetDim = 0;
+  let onPlaceFocusedHook = null, poiFrameHook = null;
 
   // Zero-dependency Web Audio engine (pre-created in preloadPlaceData so mountPlace has ZERO async gap!)
   bindMuteBtn(paperAudio);
@@ -959,9 +1089,11 @@ async function init() {
 
   // Chronological events (pure caption-only UX — zero separate title vs subtitle!)
   const places = (story.explorePlaces || story.historicalEvents || []).map(p => ({
-    year: p.year || '', caption: p.caption || '', xKm: p.xKm, zKm: p.zKm,
-    era: p.era === 'Today' ? '2026' : (p.era || mapEntries[0]?.label || '2026'),
+    year: p.year || '', name: p.name || '', caption: p.caption || '', xKm: p.xKm, zKm: p.zKm,
+    era: p.era === 'Today' ? '2026' : (p.era || ''),
     elev: p.elev, azim: p.azim, yearNum: parseYearNum(p.year),
+    cat: p.cat || 'admin', coordTier: p.coordTier || 'C', id: p.id || '',
+    detail: p.detail || '', src: p.src || '', lon: p.lon, lat: p.lat,
   })).sort((a, b) => a.yearNum - b.yearNum);
 
   // Unified chronological timeline stops (Map Edition nodes + Event Dots in exact rail order!)
@@ -1295,26 +1427,30 @@ async function init() {
     if (beforePlaceFocusHook) beforePlaceFocusHook();
     activePlace = pl; targetDim = 1.0; setHoloOpacity(1.0);
     const stopIdx = timelineStops.findIndex(s => s.kind === 'event' && s.place === pl);
-    if (stopIdx >= 0) activeStopIdx = stopIdx;
+    activeStopIdx = stopIdx;
     document.querySelectorAll('.ev-dot-hit').forEach(d => d.classList.toggle('active', d._place === pl));
     const targetEra = mapTexByLabel.has(pl.era) ? pl.era : (mapEntries.find(m => m.yearNum >= pl.yearNum)?.label || mapEntries[mapEntries.length - 1]?.label);
     if (targetEra) setEraExplorer(targetEra, false);
     else syncMapNodeHighlight(null);
+    const fd = defaultFocusDist();
+    const shortTitle = pl.name ? String(pl.name).split('（')[0].slice(0, 16) : '';
+    const holoTxt = shortTitle ? `${pl.year ? pl.year + ' · ' : ''}${shortTitle}\n${pl.caption}` : `${pl.year ? pl.year + ' ' : ''}${pl.caption}`;
     const ev = matchPlaceEvent(pl, activePlan?.events);
     if (ev && activePlan?.flightPath?.length) {
       const fc = sampleFlightCam(activePlan.flightPath, (ev.tStart + ev.tEnd) * 0.5, KM_TO_WORLD);
       const goalAz = shortestAzim(cam.azim, fc.azim);
       tgt.lx = fc.lx; tgt.lz = fc.lz; tgt.ly = fc.ly;
       tgt.dist = fc.dist; tgt.elev = fc.elev; tgt.azim = goalAz;
-      renderHoloPanel(`${pl.year ? pl.year + ' ' : ''}${pl.caption}`, pl.xKm, pl.zKm, goalAz, 1.0);
+      renderHoloPanel(holoTxt, pl.xKm, pl.zKm, goalAz, 1.0);
     } else {
-      const clear = findClearView(pl.xKm, pl.zKm, pl.azim ?? 0, pl.elev ?? 26, 4.5, elevAtKm, KM_TO_WORLD, 0);
+      const clear = findClearView(pl.xKm, pl.zKm, pl.azim ?? 0, pl.elev ?? 28, fd, elevAtKm, KM_TO_WORLD, 0);
       const goalAz = shortestAzim(cam.azim, clear.az);
       tgt.lx = pl.xKm * KM_TO_WORLD; tgt.lz = pl.zKm * KM_TO_WORLD; tgt.ly = clear.ly;
-      tgt.dist = 4.5; tgt.elev = clear.elev; tgt.azim = goalAz;
-      renderHoloPanel(`${pl.year ? pl.year + ' ' : ''}${pl.caption}`, pl.xKm, pl.zKm, goalAz, 1.0);
+      tgt.dist = fd; tgt.elev = clear.elev; tgt.azim = goalAz;
+      renderHoloPanel(holoTxt, pl.xKm, pl.zKm, goalAz, 1.0);
     }
     paperAudio.playCaptionTyping(pl.caption, Math.max(0, places.indexOf(pl)));
+    if (onPlaceFocusedHook) onPlaceFocusedHook(pl);
   }
 
   function focusStop(idx) {
@@ -1378,7 +1514,7 @@ async function init() {
     const preEvents = places.filter(p => p.yearNum < firstYr);
     const hasPre = preEvents.length > 0;
     const padL = 3, padR = 97;
-    const firstMapPct = hasPre ? 22 : padL;
+    const firstMapPct = hasPre ? clamp(12 + preEvents.length * 1.1, 24, 56) : padL;
     const nMaps = mapEntries.length;
     const mapPcts = mapEntries.map((_, i) => nMaps === 1 ? 50 : firstMapPct + (i / (nMaps - 1)) * (padR - firstMapPct));
 
@@ -1455,6 +1591,420 @@ async function init() {
     rebuildPlan();
   }
   renderHorizonTimeline();
+
+  // ==================== Full POI Catalog Drawer & 3D Event Pins ====================
+  const POI_CAT_META = {
+    admin:  { label: '政区城池', color: '#E15759' },
+    school: { label: '学宫书院', color: '#F2B134' },
+    temple: { label: '祠庙寺观', color: '#A98ED6' },
+    bridge: { label: '桥渡津梁', color: '#4CB6C4' },
+    person: { label: '名人史迹', color: '#62C073' },
+    war:    { label: '兵事灾变', color: '#FF8A4C' },
+  };
+  const TIER_DESC = {
+    A: '实测坐标或全国重点/省级文保点位（误差较小）',
+    B: '乡镇聚落中心或文献考定参考坐标（非单体建筑精测）',
+    C: '据方志方位与里程推定的示意坐标（非精确遗址点）',
+  };
+  const poiEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const poiDrawer = document.getElementById('poiDrawer');
+  const poiDrawerBtn = document.getElementById('poiDrawerBtn');
+  const poiListEl = document.getElementById('poiList');
+  const poiTipEl = document.getElementById('pinHoverTip');
+  const poiMenuEl = document.getElementById('pinClusterMenu');
+  const poiSearchEl = document.getElementById('poiSearch');
+
+  // Build unified catalog items (link to places[] objects when present so timeline dots stay in sync)
+  const rawCatalog = (Array.isArray(story.poiCatalog) && story.poiCatalog.length) ? story.poiCatalog : (story.explorePlaces || []);
+  const placeById = new Map(places.filter(p => p.id).map(p => [p.id, p]));
+  const catalogItems = rawCatalog.map((r, idx) => {
+    const cat = POI_CAT_META[r.cat] ? r.cat : 'admin';
+    const tier = (r.coordTier === 'A' || r.coordTier === 'B') ? r.coordTier : 'C';
+    let pl = (r.id && placeById.get(r.id)) || places.find(p => p.caption === r.caption && p.yearNum === (r.yearNum || parseYearNum(r.year)));
+    if (!pl) {
+      pl = {
+        year: String(r.year ?? ''), name: r.name || '', caption: r.caption || '', xKm: r.xKm, zKm: r.zKm,
+        era: '', yearNum: r.yearNum || parseYearNum(r.year), cat, coordTier: tier,
+        id: r.id || `cat-${idx}`, detail: r.detail || '', src: r.src || '', lon: r.lon, lat: r.lat,
+      };
+    } else {
+      if (!pl.name) pl.name = r.name || '';
+      if (!pl.detail) pl.detail = r.detail || '';
+      if (!pl.src) pl.src = r.src || '';
+    }
+    return { id: r.id || `cat-${idx}`, name: r.name || '', year: String(r.year ?? ''), yearNum: r.yearNum || parseYearNum(r.year),
+      cat, tier, lon: r.lon, lat: r.lat, caption: r.caption || '', detail: r.detail || '', src: r.src || '', pl, wx: 0, wy: 0, wz: 0 };
+  });
+  catalogItems.sort((a, b) => a.yearNum - b.yearNum);
+
+  // Position pins on 3D surface with tiny golden-angle spiral offset for overlapping same-site events
+  const pinStemH = 0.20;
+  {
+    const siteMap = new Map();
+    for (const it of catalogItems) {
+      const k = `${Math.round(it.xKm * 60)}_${Math.round(it.zKm * 60)}`;
+      if (!siteMap.has(k)) siteMap.set(k, []);
+      siteMap.get(k).push(it);
+    }
+    for (const grp of siteMap.values()) {
+      grp.forEach((it, k) => {
+        const ang = k * 2.399963;
+        const radW = k === 0 ? 0 : 0.026 * Math.sqrt(k);
+        const oxKm = (Math.cos(ang) * radW) / KM_TO_WORLD;
+        const ozKm = (Math.sin(ang) * radW) / KM_TO_WORLD;
+        it.wx = (it.pl.xKm + oxKm) * KM_TO_WORLD;
+        it.wz = (it.pl.zKm + ozKm) * KM_TO_WORLD;
+        it.wy = elevAtKm(it.pl.xKm + oxKm, it.pl.zKm + ozKm) + 0.004;
+      });
+    }
+  }
+
+  // InstancedMesh for stems (ink rods) and heads (colored beads)
+  const pinCap = Math.max(1, catalogItems.length);
+  const pinGroup = new THREE.Group(); scene.add(pinGroup);
+  const stemGeo = new THREE.CylinderGeometry(0.0048, 0.0048, pinStemH, 6);
+  const stemMat = new THREE.MeshBasicMaterial({ color: 0x2B2722, transparent: true, opacity: 0.72 });
+  const stemIM = new THREE.InstancedMesh(stemGeo, stemMat, pinCap);
+  stemIM.frustumCulled = false;
+  const ballGeo = new THREE.SphereGeometry(0.037, 12, 10);
+  const ballMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const ballIM = new THREE.InstancedMesh(ballGeo, ballMat, pinCap);
+  ballIM.frustumCulled = false;
+  pinGroup.add(stemIM); pinGroup.add(ballIM);
+  pinGroup.visible = false;
+
+  const activeRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.082, 0.108, 40),
+    new THREE.MeshBasicMaterial({ color: 0xF0BE5B, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthTest: false })
+  );
+  activeRing.rotation.x = -Math.PI / 2; activeRing.visible = false; activeRing.renderOrder = 999;
+  scene.add(activeRing);
+
+  const poiState = {
+    cats: new Set(Object.keys(POI_CAT_META)), era: 'all', reliable: false, pinsOn: true, tourOnly: false,
+    query: '', pinOnlyId: null, selectedId: null, compareEra: null,
+  };
+  let currentFiltered = [];
+  let hoverItem = null;
+  const tourIds = new Set(places.map(p => p.id).filter(Boolean));
+  const tourCapSet = new Set(places.map(p => `${p.year}|${p.caption}`));
+  const isInTour = it => tourIds.has(it.id) || tourCapSet.has(`${it.year}|${it.caption}`);
+  const defaultFocusDist = () => clamp(4.4 * Math.pow(HALF_KM / 2, 0.12), 4.3, 6.2);
+  const isDrawerOpen = () => poiDrawer.classList.contains('show');
+
+  function setDrawerOpen(open) {
+    poiDrawer.classList.toggle('show', open);
+    poiDrawerBtn.classList.toggle('active', open);
+    if (!open) { poiMenuEl.classList.remove('show'); poiTipEl.classList.remove('show'); }
+    else refreshPoiUI(false);
+  }
+
+  function computeFiltered() {
+    let arr = catalogItems;
+    if (poiState.pinOnlyId) arr = arr.filter(it => it.id === poiState.pinOnlyId);
+    else {
+      arr = arr.filter(it => poiState.cats.has(it.cat));
+      if (poiState.era !== 'all') {
+        arr = arr.filter(it => {
+          const y = it.yearNum;
+          if (poiState.era === 'pre1644') return y <= 1644;
+          if (poiState.era === 'qing') return y > 1644 && y <= 1911;
+          if (poiState.era === 'roc') return y >= 1912 && y <= 1949;
+          if (poiState.era === 'prc') return y >= 1949;
+          return true;
+        });
+      }
+      if (poiState.reliable) arr = arr.filter(it => it.tier === 'A' || it.tier === 'B');
+      if (poiState.tourOnly) arr = arr.filter(isInTour);
+      const q = poiState.query.trim().toLowerCase();
+      if (q) arr = arr.filter(it => `${it.name} ${it.year} ${it.caption} ${it.detail}`.toLowerCase().includes(q));
+    }
+    currentFiltered = arr;
+    return arr;
+  }
+
+  function renderPoiChips() {
+    const box = document.getElementById('poiCatChips');
+    box.innerHTML = '';
+    for (const [key, meta] of Object.entries(POI_CAT_META)) {
+      const n = catalogItems.filter(it => it.cat === key).length;
+      if (!n) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `poi-chip ${poiState.cats.has(key) ? 'on' : ''}`;
+      b.innerHTML = `<span class="dot" style="background:${meta.color};"></span>${meta.label}<i>${n}</i>`;
+      b.onclick = () => {
+        if (poiState.cats.has(key)) poiState.cats.delete(key); else poiState.cats.add(key);
+        renderPoiChips(); refreshPoiUI(false);
+      };
+      box.appendChild(b);
+    }
+  }
+
+  function renderPoiList(scrollActive = false) {
+    poiListEl.innerHTML = '';
+    if (!currentFiltered.length) {
+      poiListEl.innerHTML = '<div class="poi-empty">当前筛选条件下本框无匹配事件。<br>可放宽类别或清空关键词。</div>';
+    } else {
+      const frag = document.createDocumentFragment();
+      for (const it of currentFiltered) {
+        const div = document.createElement('div');
+        div.className = `poi-item ${poiState.selectedId === it.id ? 'active' : ''}`;
+        div.dataset.pid = it.id;
+        const meta = POI_CAT_META[it.cat];
+        div.innerHTML = `<div class="poi-item-top"><span class="poi-item-yr">${poiEsc(it.year)}</span>` +
+          `<span class="poi-item-nm" title="${poiEsc(it.name)}"><span class="poi-cat-dot" style="background:${meta.color}"></span>${poiEsc(it.name)}</span>` +
+          `<span class="poi-tier t${it.tier}" title="${TIER_DESC[it.tier]}">${it.tier}</span></div>` +
+          `<div class="poi-item-cap">${poiEsc(it.caption)}</div>`;
+        div.onclick = () => selectPoiItem(it, true, false);
+        frag.appendChild(div);
+      }
+      poiListEl.appendChild(frag);
+    }
+    document.getElementById('poiCountLabel').textContent = `显示 ${currentFiltered.length} / 共 ${catalogItems.length} 条`;
+    document.getElementById('poiBtnCount').textContent = String(catalogItems.length);
+    if (poiState.pinOnlyId) document.getElementById('poiPinOnlyBtn').textContent = '恢复全部图钉';
+    else document.getElementById('poiPinOnlyBtn').textContent = '单点聚焦';
+    if (scrollActive && poiState.selectedId) {
+      const actEl = poiListEl.querySelector(`.poi-item[data-pid="${CSS.escape(poiState.selectedId)}"]`);
+      if (actEl) actEl.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  const tmpMatObj = new THREE.Object3D();
+  const tmpColObj = new THREE.Color();
+  let pinDrawList = [];
+  function updatePinInstances() {
+    const draw = poiState.pinsOn ? currentFiltered : [];
+    pinDrawList = draw;
+    pinGroup.visible = draw.length > 0;
+    const n = Math.min(draw.length, pinCap);
+    for (let i = 0; i < n; i++) {
+      const it = draw[i];
+      tmpMatObj.position.set(it.wx, it.wy + pinStemH * 0.5, it.wz);
+      tmpMatObj.scale.set(1, 1, 1); tmpMatObj.rotation.set(0, 0, 0); tmpMatObj.updateMatrix();
+      stemIM.setMatrixAt(i, tmpMatObj.matrix);
+      tmpMatObj.position.set(it.wx, it.wy + pinStemH, it.wz); tmpMatObj.updateMatrix();
+      ballIM.setMatrixAt(i, tmpMatObj.matrix);
+      tmpColObj.set((hoverItem === it) ? '#FFFFFF' : POI_CAT_META[it.cat].color);
+      ballIM.setColorAt(i, tmpColObj);
+    }
+    stemIM.count = n; ballIM.count = n;
+    stemIM.instanceMatrix.needsUpdate = true;
+    ballIM.instanceMatrix.needsUpdate = true;
+    if (ballIM.instanceColor) ballIM.instanceColor.needsUpdate = true;
+  }
+
+  function refreshPoiUI(scrollActive = false) {
+    computeFiltered();
+    renderPoiList(scrollActive);
+    updatePinInstances();
+  }
+
+  function renderPoiDetail(it) {
+    const box = document.getElementById('poiDetail');
+    if (!it) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    document.getElementById('poiDetailTitle').innerHTML =
+      `<span class="yr">${poiEsc(it.year)}</span>${poiEsc(it.name)} <span class="poi-tier t${it.tier}" title="${TIER_DESC[it.tier]}">${it.tier}</span>`;
+    document.getElementById('poiDetailText').textContent = it.detail || it.caption || '（无详细考证）';
+    document.getElementById('poiDetailSrc').textContent =
+      `出处：${it.src || '待考'} ｜ 类别：${POI_CAT_META[it.cat].label} ｜ 经纬：${Number(it.lon).toFixed(4)}, ${Number(it.lat).toFixed(4)}`;
+    document.getElementById('poiModernBtn').textContent = poiState.compareEra ? '切回古图对照' : '现代图对照';
+  }
+
+  function selectPoiItem(it, doFocus = true, scrollList = true) {
+    poiState.selectedId = it.id;
+    poiState.compareEra = null;
+    renderPoiDetail(it);
+    poiListEl.querySelectorAll('.poi-item').forEach(el => el.classList.toggle('active', el.dataset.pid === it.id));
+    if (scrollList) {
+      const actEl = poiListEl.querySelector(`.poi-item[data-pid="${CSS.escape(it.id)}"]`);
+      if (actEl) actEl.scrollIntoView({ block: 'nearest' });
+    }
+    if (doFocus) focusPlace(it.pl);
+  }
+
+  // Hook external focus events (timeline dot click, ArrowLeft/Right, focusMapNode, clearPlacePin)
+  onPlaceFocusedHook = pl => {
+    if (!pl) return;
+    const it = catalogItems.find(c => c.pl === pl) || catalogItems.find(c => c.id === pl.id && pl.id) || catalogItems.find(c => c.caption === pl.caption && c.year === String(pl.year));
+    if (it) {
+      poiState.selectedId = it.id; poiState.compareEra = null;
+      renderPoiDetail(it);
+      poiListEl.querySelectorAll('.poi-item').forEach(el => el.classList.toggle('active', el.dataset.pid === it.id));
+      if (isDrawerOpen()) {
+        const actEl = poiListEl.querySelector(`.poi-item[data-pid="${CSS.escape(it.id)}"]`);
+        if (actEl) actEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  };
+
+  // Frame hook: active site ring follows focus and gently pulses
+  poiFrameHook = now => {
+    if (activePlace) {
+      activeRing.visible = true;
+      const wx = activePlace.xKm * KM_TO_WORLD, wz = activePlace.zKm * KM_TO_WORLD;
+      activeRing.position.set(wx, elevAtKm(activePlace.xKm, activePlace.zKm) + 0.016, wz);
+      const pulse = 1 + 0.12 * Math.sin(now * 0.005);
+      activeRing.scale.setScalar(pulse);
+    } else {
+      activeRing.visible = false;
+    }
+  };
+
+  // Screen-space projection helpers for accurate pin hover/click (handles dense & overlapping pins)
+  const projV = new THREE.Vector3();
+  function pinScreenPos(it) {
+    const r = canvas.getBoundingClientRect();
+    projV.set(it.wx, it.wy + pinStemH, it.wz).project(camera);
+    if (projV.z < -1 || projV.z > 1) return null;
+    return { x: r.left + (projV.x * 0.5 + 0.5) * r.width, y: r.top + (-projV.y * 0.5 + 0.5) * r.height };
+  }
+  function pickPinsAt(clientX, clientY, radiusPx = 14) {
+    const hits = [];
+    for (const it of pinDrawList) {
+      const s = pinScreenPos(it);
+      if (!s) continue;
+      const d = Math.hypot(s.x - clientX, s.y - clientY);
+      if (d <= radiusPx) hits.push({ it, d, s });
+    }
+    hits.sort((a, b) => a.d - b.d);
+    return hits;
+  }
+
+  // Wiring drawer controls
+  if (poiDrawerBtn) poiDrawerBtn.onclick = e => { e.stopPropagation(); setDrawerOpen(!isDrawerOpen()); };
+  document.getElementById('poiCloseBtn').onclick = () => setDrawerOpen(false);
+  poiDrawer.addEventListener('mousedown', e => e.stopPropagation(), { signal });
+  poiSearchEl.addEventListener('input', () => { poiState.query = poiSearchEl.value; poiState.pinOnlyId = null; refreshPoiUI(false); }, { signal });
+  document.getElementById('poiEraSel').onchange = e => { poiState.era = e.target.value; poiState.pinOnlyId = null; refreshPoiUI(false); };
+  document.getElementById('poiReliableChk').onchange = e => { poiState.reliable = e.target.checked; poiState.pinOnlyId = null; refreshPoiUI(false); };
+  document.getElementById('poiPinsChk').onchange = e => { poiState.pinsOn = e.target.checked; updatePinInstances(); };
+  document.getElementById('poiTourOnlyChk').onchange = e => { poiState.tourOnly = e.target.checked; poiState.pinOnlyId = null; refreshPoiUI(false); };
+  document.getElementById('poiAllCatsBtn').onclick = () => {
+    if (poiState.cats.size === Object.keys(POI_CAT_META).length) poiState.cats.clear();
+    else poiState.cats = new Set(Object.keys(POI_CAT_META));
+    renderPoiChips(); refreshPoiUI(false);
+  };
+  document.getElementById('poiResetBtn').onclick = () => {
+    poiState.cats = new Set(Object.keys(POI_CAT_META)); poiState.era = 'all'; poiState.reliable = false;
+    poiState.tourOnly = false; poiState.query = ''; poiState.pinOnlyId = null; poiState.pinsOn = true;
+    poiSearchEl.value = ''; document.getElementById('poiEraSel').value = 'all';
+    document.getElementById('poiReliableChk').checked = false; document.getElementById('poiTourOnlyChk').checked = false;
+    document.getElementById('poiPinsChk').checked = true;
+    renderPoiChips(); refreshPoiUI(false);
+  };
+  document.getElementById('poiPinOnlyBtn').onclick = () => {
+    if (poiState.pinOnlyId) poiState.pinOnlyId = null;
+    else if (poiState.selectedId) {
+      poiState.pinOnlyId = poiState.selectedId;
+      document.getElementById('poiPinsChk').checked = true; poiState.pinsOn = true;
+    }
+    refreshPoiUI(false);
+  };
+  const stepSelectedPoi = delta => {
+    if (!currentFiltered.length) return;
+    const idx = currentFiltered.findIndex(it => it.id === poiState.selectedId);
+    const next = idx < 0 ? 0 : clamp(idx + delta, 0, currentFiltered.length - 1);
+    selectPoiItem(currentFiltered[next], true, true);
+  };
+  document.getElementById('poiPrevBtn').onclick = () => stepSelectedPoi(-1);
+  document.getElementById('poiNextBtn').onclick = () => stepSelectedPoi(1);
+
+  document.getElementById('poiModernBtn').onclick = () => {
+    const modernM = mapEntries.find(m => m.yearNum >= 2000) || mapEntries[mapEntries.length - 1];
+    if (!modernM) return;
+    if (poiState.compareEra) {
+      setEraExplorer(poiState.compareEra, true);
+      poiState.compareEra = null;
+    } else {
+      poiState.compareEra = curEra;
+      setEraExplorer(modernM.label, true);
+    }
+    document.getElementById('poiModernBtn').textContent = poiState.compareEra ? '切回古图对照' : '现代图对照';
+  };
+  document.querySelectorAll('.poi-dist-btn').forEach(btn => {
+    btn.onclick = () => {
+      const it = catalogItems.find(c => c.id === poiState.selectedId);
+      const base = defaultFocusDist();
+      const mode = btn.dataset.mode;
+      if (it) {
+        tgt.lx = it.pl.xKm * KM_TO_WORLD; tgt.lz = it.pl.zKm * KM_TO_WORLD;
+      }
+      if (mode === 'near') { tgt.dist = Math.max(3.2, base * 0.52); tgt.elev = 23; }
+      else if (mode === 'far') { tgt.dist = clamp(base * 2.4, 10, 32); tgt.elev = 47; }
+      else { tgt.dist = base; tgt.elev = 30; }
+    };
+  });
+
+  // Hover tooltip on 3D pins (throttled)
+  let lastHoverTs = 0, pointerDownXY = null;
+  canvas.addEventListener('mousemove', e => {
+    const now = performance.now();
+    if (now - lastHoverTs < 35) return;
+    lastHoverTs = now;
+    if (!poiState.pinsOn || e.buttons !== 0 || studioActive || poiMenuEl.classList.contains('show')) {
+      if (hoverItem) { hoverItem = null; updatePinInstances(); }
+      poiTipEl.classList.remove('show'); canvas.style.cursor = drag ? 'grabbing' : 'grab';
+      return;
+    }
+    const hits = pickPinsAt(e.clientX, e.clientY, 13);
+    const h = hits.length ? hits[0].it : null;
+    if (h !== hoverItem) { hoverItem = h; updatePinInstances(); }
+    if (h) {
+      const nearCount = hits.length;
+      poiTipEl.innerHTML = `<div><span style="color:${POI_CAT_META[h.cat].color};">●</span> ${poiEsc(h.year)} ${poiEsc(h.name)}</div><div class="sub">${nearCount > 1 ? `此处附近 ${nearCount} 条事件，点击查看列表` : '点击查看考证与出处'}</div>`;
+      poiTipEl.style.left = `${Math.min(window.innerWidth - 300, e.clientX + 14)}px`;
+      poiTipEl.style.top = `${Math.min(window.innerHeight - 70, e.clientY + 14)}px`;
+      poiTipEl.classList.add('show');
+      canvas.style.cursor = 'pointer';
+    } else {
+      poiTipEl.classList.remove('show');
+      canvas.style.cursor = drag ? 'grabbing' : 'grab';
+    }
+  }, { signal });
+
+  window.addEventListener('mousedown', e => {
+    pointerDownXY = { x: e.clientX, y: e.clientY };
+    if (poiMenuEl.classList.contains('show') && !poiMenuEl.contains(e.target)) poiMenuEl.classList.remove('show');
+  }, { capture: true, signal });
+
+  window.addEventListener('mouseup', e => {
+    if (e.target !== canvas) return;
+    if (!pointerDownXY || Math.hypot(e.clientX - pointerDownXY.x, e.clientY - pointerDownXY.y) > 5) return;
+    if (poiMenuEl.classList.contains('show')) { poiMenuEl.classList.remove('show'); return; }
+    const hits = pickPinsAt(e.clientX, e.clientY, 15);
+    if (!hits.length) return;
+    // Intercept before original window.onmouseup so it doesn't clearPlacePin or leave stale drag state
+    e.stopImmediatePropagation();
+    drag = null;
+    poiTipEl.classList.remove('show');
+    if (hits.length === 1) {
+      selectPoiItem(hits[0].it, true, true);
+      return;
+    }
+    // Multiple nearby events at same spot: show a compact chooser list
+    poiMenuEl.innerHTML = `<div class="pin-cluster-hdr">此位置附近有 ${hits.length} 条事件（按年份排序）：</div>`;
+    hits.slice(0, 24).sort((a, b) => a.it.yearNum - b.it.yearNum).forEach(h => {
+      const d = document.createElement('div');
+      d.className = 'pin-cluster-item';
+      d.innerHTML = `<span class="yr">${poiEsc(h.it.year)}</span><span style="color:${POI_CAT_META[h.it.cat].color};">●</span> ${poiEsc(h.it.name)}`;
+      d.onclick = ev => { ev.stopPropagation(); poiMenuEl.classList.remove('show'); selectPoiItem(h.it, true, true); };
+      poiMenuEl.appendChild(d);
+    });
+    poiMenuEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 282, e.clientX - 120))}px`;
+    poiMenuEl.style.top = `${Math.max(50, Math.min(window.innerHeight - 275, e.clientY - 30))}px`;
+    poiMenuEl.classList.add('show');
+  }, { capture: true, signal });
+
+  // Initial catalog UI build (3D pins default ON so full density is immediately visible on the terrain)
+  renderPoiChips();
+  refreshPoiUI(false);
+  document.getElementById('poiBtnCount').textContent = String(catalogItems.length);
+  if (!thumbMode && poiDrawerBtn) poiDrawerBtn.style.display = 'inline-flex';
+  // ==================== End Full POI Catalog Drawer & Pins ====================
+
 
   // Direct rail scrubbing on the shared bottom timeline (mouse + touch, works in Explore & Export!)
   const horizonRailEl = document.getElementById('horizonRail');
@@ -1543,6 +2093,12 @@ async function init() {
         return;
       }
       if (studioActive) { setStudioMode(false); return; }
+      if (document.getElementById('poiDrawer')?.classList.contains('show')) {
+        document.getElementById('poiDrawer').classList.remove('show');
+        document.getElementById('poiDrawerBtn')?.classList.remove('active');
+        document.getElementById('pinClusterMenu')?.classList.remove('show');
+        return;
+      }
       if (activePlace || filmPlaying) { clearPlacePin(); return; }
       if (placesList.length >= 2) { openHome(true); return; }
     }
@@ -1943,6 +2499,7 @@ async function init() {
       const portraitCapScale = camera.aspect < 0.92 ? clamp(camera.aspect * 1.32, 0.74, 1.0) : 1.0;
       holoGroup.scale.setScalar(clamp(camToPin / 4.75, 0.72, 3.6) * portraitCapScale);
     }
+    if (poiFrameHook) poiFrameHook(now);
     if (dofEnabled && dofRT) {
       const dofFadeIn = handoffCam ? smoothstep(0.0, 0.45, mountElapsed) : 1.0;
       dofMat.uniforms.uFocusDist.value = cam.dist;
@@ -1970,6 +2527,13 @@ async function init() {
     if (studioToggleBtn) studioToggleBtn.style.display = 'none';
     if (mapNavCtrl) mapNavCtrl.classList.remove('show');
     canvas.style.touchAction = '';
+    onPlaceFocusedHook = null; poiFrameHook = null;
+    stemGeo.dispose(); stemMat.dispose(); ballGeo.dispose(); ballMat.dispose();
+    activeRing.geometry.dispose(); activeRing.material.dispose();
+    document.getElementById('poiDrawer')?.classList.remove('show');
+    const pdb = document.getElementById('poiDrawerBtn'); if (pdb) pdb.style.display = 'none';
+    document.getElementById('pinHoverTip')?.classList.remove('show');
+    document.getElementById('pinClusterMenu')?.classList.remove('show');
     ac.abort();
     ro.disconnect();
     canvas.onmousedown = null;

@@ -27,6 +27,15 @@
       "lon": 116.155,
       "maxElev": 1.3823,
       "hasPreview": true
+    },
+    {
+      "id": "jiaying-wushu-1733",
+      "title": "嘉應五屬 · 山川治所全圖",
+      "halfKm": 70.0,
+      "lat": 24.32,
+      "lon": 116.15,
+      "maxElev": 1.495,
+      "hasPreview": true
     }
   ]
 }
