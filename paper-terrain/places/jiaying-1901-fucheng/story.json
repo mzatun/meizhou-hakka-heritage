@@ -1,0 +1,58 @@
+{
+  "title": "州城近郊 · 1901嘉應州輿圖",
+  "lat": 24.325,
+  "lon": 116.105,
+  "halfKm": 9.0,
+  "duration": 85.0,
+  "showPlaceSign": false,
+  "captionStyle": "holo3d",
+  "captionHardCutOut": false,
+  "todayLabel": false,
+  "timelineYears": [
+    1901,
+    2026
+  ],
+  "historicalMaps": [
+    {
+      "t": 0.0,
+      "file": "layers/historical/map_1901.webp",
+      "fadeDur": 0.0
+    },
+    {
+      "t": 10.0,
+      "file": "layers/historical/map_2026_modern.webp",
+      "fadeDur": 1.5
+    }
+  ],
+  "yearKeys": [],
+  "historicalEvents": [],
+  "explorePlaces": [
+    {
+      "year": "1074",
+      "name": "梅州學宮（文廟）",
+      "caption": "梅州學宮（文廟） · 北宋知州滕元發建文廟明倫堂；文天祥入梅題'忠孝廉節'。",
+      "xKm": 0.609,
+      "zKm": 1.892,
+      "era": "1074",
+      "azim": 0
+    },
+    {
+      "year": "1489",
+      "name": "周溪書院",
+      "caption": "周溪書院 · 城東四里周溪，明弘治二年知縣劉彬構亭池上（太極圖/天泉井/步雲橋/雲谷堂），…",
+      "xKm": 3.753,
+      "zKm": 2.338,
+      "era": "1489",
+      "azim": 0
+    },
+    {
+      "year": "1800",
+      "name": "水南堡（天后宮/昭忠祠）",
+      "caption": "梅江南岸水南堡：天后廟（文志天妃宮）、昭忠祠（光緒七年重修）所在。",
+      "xKm": 0.609,
+      "zKm": 2.783,
+      "era": "1800",
+      "azim": 0
+    }
+  ]
+}

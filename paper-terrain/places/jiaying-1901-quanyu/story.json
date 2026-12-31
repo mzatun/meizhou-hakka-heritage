@@ -1,0 +1,58 @@
+{
+  "title": "州域山水全覽 · 1901嘉應州輿圖",
+  "lat": 24.3,
+  "lon": 116.155,
+  "halfKm": 25.0,
+  "duration": 85.0,
+  "showPlaceSign": false,
+  "captionStyle": "holo3d",
+  "captionHardCutOut": false,
+  "todayLabel": false,
+  "timelineYears": [
+    1901,
+    2026
+  ],
+  "historicalMaps": [
+    {
+      "t": 0.0,
+      "file": "layers/historical/map_1901.webp",
+      "fadeDur": 0.0
+    },
+    {
+      "t": 10.0,
+      "file": "layers/historical/map_2026_modern.webp",
+      "fadeDur": 1.5
+    }
+  ],
+  "yearKeys": [],
+  "historicalEvents": [],
+  "explorePlaces": [
+    {
+      "year": "1074",
+      "name": "梅州學宮（文廟）",
+      "caption": "梅州學宮（文廟） · 北宋知州滕元發建文廟明倫堂；文天祥入梅題'忠孝廉節'。",
+      "xKm": -4.464,
+      "zKm": -0.891,
+      "era": "1074",
+      "azim": 0
+    },
+    {
+      "year": "1250",
+      "name": "蔡蒙吉故里（松源）",
+      "caption": "蔡蒙吉故里（松源） · 宋'廣東古八賢'之一，12歲神童進士，德祐二年殉國；程鄉（松源）人。",
+      "xKm": 13.697,
+      "zKm": -18.937,
+      "era": "1250",
+      "azim": 0
+    },
+    {
+      "year": "1588",
+      "name": "松口關帝廟",
+      "caption": "松口關帝廟 · 松市西，明萬曆十六年建；松口堡祠廟之首。",
+      "xKm": 20.799,
+      "zKm": -14.479,
+      "era": "1588",
+      "azim": 0
+    }
+  ]
+}

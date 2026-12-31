@@ -1,0 +1,32 @@
+{
+  "defaultId": "meicheng-1935",
+  "places": [
+    {
+      "id": "meicheng-1935",
+      "title": "梅城老城 · 1935市區全圖",
+      "halfKm": 2.0,
+      "lat": 24.31,
+      "lon": 116.111,
+      "maxElev": 0.1109,
+      "hasPreview": true
+    },
+    {
+      "id": "jiaying-1901-fucheng",
+      "title": "州城近郊 · 1901嘉應州輿圖",
+      "halfKm": 9.0,
+      "lat": 24.325,
+      "lon": 116.105,
+      "maxElev": 0.5388,
+      "hasPreview": true
+    },
+    {
+      "id": "jiaying-1901-quanyu",
+      "title": "州域山水全覽 · 1901嘉應州輿圖",
+      "halfKm": 25.0,
+      "lat": 24.3,
+      "lon": 116.155,
+      "maxElev": 1.3823,
+      "hasPreview": true
+    }
+  ]
+}

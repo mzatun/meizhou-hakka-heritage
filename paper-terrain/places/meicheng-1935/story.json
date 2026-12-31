@@ -1,0 +1,76 @@
+{
+  "title": "梅城老城 · 1935市區全圖",
+  "lat": 24.31,
+  "lon": 116.111,
+  "halfKm": 2.0,
+  "duration": 85.0,
+  "showPlaceSign": false,
+  "captionStyle": "holo3d",
+  "captionHardCutOut": false,
+  "todayLabel": false,
+  "timelineYears": [
+    1935,
+    2026
+  ],
+  "historicalMaps": [
+    {
+      "t": 0.0,
+      "file": "layers/historical/map_1935.webp",
+      "fadeDur": 0.0
+    },
+    {
+      "t": 10.0,
+      "file": "layers/historical/map_2026_modern.webp",
+      "fadeDur": 1.5
+    }
+  ],
+  "yearKeys": [],
+  "historicalEvents": [],
+  "explorePlaces": [
+    {
+      "year": "1074",
+      "name": "梅州學宮（文廟）",
+      "caption": "梅州學宮（文廟） · 北宋知州滕元發建文廟明倫堂；文天祥入梅題'忠孝廉節'。",
+      "xKm": 0.0,
+      "zKm": 0.223,
+      "era": "1074",
+      "azim": 0
+    },
+    {
+      "year": "1732",
+      "name": "先農壇",
+      "caption": "先農壇 · 城北門外，東西八丈南北十丈二尺；雍正十四年建，仲春亥日祭。",
+      "xKm": 0.0,
+      "zKm": -0.557,
+      "era": "1732",
+      "azim": 0
+    },
+    {
+      "year": "1733",
+      "name": "紅杏坊（望杏坊）",
+      "caption": "紅杏坊（望杏坊） · 城西文教坊巷，與攀桂坊'人文秀區'雙翼；坊內曾井甲。",
+      "xKm": -0.71,
+      "zKm": 0.111,
+      "era": "1733",
+      "azim": 0
+    },
+    {
+      "year": "1746",
+      "name": "東山書院",
+      "caption": "東山書院 · 攀桂坊東山右麓，乾隆十一年知州王者輔創建；黃遵憲少時讀書處，1904年改東山…",
+      "xKm": 1.014,
+      "zKm": 0.39,
+      "era": "1746",
+      "azim": 0
+    },
+    {
+      "year": "1931",
+      "name": "梅江橋",
+      "caption": "梅江橋 · 梅城第一座跨梅江大橋（民國二十年），一江兩岸的歷史樞紐。",
+      "xKm": 0.101,
+      "zKm": 0.779,
+      "era": "1931",
+      "azim": 0
+    }
+  ]
+}
