@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1901 清光绪嘉应州城池图 · 3D 城防复现</title>
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="./vendor/three.r128.min.js"></script>
+  <script src="./vendor/OrbitControls.r128.js"></script>
+  <style>
+    :root {
+      --paper: #f6efe0;
+      --paper-dark: #e9dec5;
+      --ink: #3f3220;
+      --ink-soft: #6c5a40;
+      --vermilion: #9c2f1b;
+      --vermilion-hover: #b83a22;
+      --gold: #bd9a55;
+      --gold-soft: #dfcca1;
+      --jade: #4a7866;
+      --shadow: 0 8px 28px rgba(48, 33, 14, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #dfd3ba;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif;
+      color: var(--ink);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* 3D 悬浮标签层 */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .landmark-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      background: rgba(246, 239, 224, 0.9);
+      color: var(--ink);
+      border: 1px solid var(--gold);
+      box-shadow: 0 2px 8px rgba(48, 33, 14, 0.22);
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, opacity 0.2s ease;
+    }
+
+    .landmark-label::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      border-width: 5px 4px 0 4px;
+      border-style: solid;
+      border-color: var(--gold) transparent transparent transparent;
+    }
+
+    .landmark-label:hover,
+    .landmark-label.active {
+      background: var(--vermilion);
+      color: #fdf6e7;
+      border-color: var(--vermilion);
+      transform: translate(-50%, -112%) scale(1.08);
+      z-index: 20;
+    }
+
+    .landmark-label:hover::after,
+    .landmark-label.active::after {
+      border-top-color: var(--vermilion);
+    }
+
+    .landmark-label.cat-defense { border-left: 3px solid var(--vermilion); }
+    .landmark-label.cat-official { border-left: 3px solid #9a6b26; }
+    .landmark-label.cat-culture { border-left: 3px solid var(--jade); }
+    .landmark-label.cat-suburb { border-left: 3px solid #5b7c8d; }
+
+    /* 左上角仿古竖排铭牌 */
+    #title-plate {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px 10px 12px;
+      background: linear-gradient(155deg, rgba(251, 244, 228, 0.95), rgba(238, 226, 200, 0.92));
+      border: 1px solid var(--gold);
+      border-left: 5px solid var(--vermilion);
+      border-radius: 6px 10px 10px 6px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .plate-seal {
+      writing-mode: vertical-rl;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      color: var(--vermilion);
+      border-right: 1px dashed var(--gold);
+      padding-right: 8px;
+      line-height: 1.1;
+    }
+
+    .plate-info h1 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 1.5px;
+      color: var(--ink);
+    }
+
+    .plate-info .sub {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-top: 3px;
+      letter-spacing: 0.5px;
+    }
+
+    .plate-info .era-badge {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10.5px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background: rgba(156, 47, 27, 0.1);
+      color: var(--vermilion);
+      border: 1px solid rgba(156, 47, 27, 0.25);
+    }
+
+    /* 右上角折叠控制面板 */
+    #hud-panel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      width: 276px;
+      max-width: calc(100vw - 28px);
+      background: linear-gradient(180deg, rgba(251, 244, 228, 0.95), rgba(241, 231, 207, 0.93));
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 13px;
+      background: rgba(189, 154, 85, 0.16);
+      border-bottom: 1px solid var(--gold-soft);
+      font-size: 13.5px;
+      font-weight: bold;
+      color: var(--vermilion);
+      cursor: pointer;
+    }
+
+    .hud-toggle-icon {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: normal;
+    }
+
+    .hud-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+    }
+
+    .hud-body.collapsed {
+      display: none;
+    }
+
+    .hud-section-title {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .btn-group-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .ui-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 6px 6px;
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .ui-btn:hover {
+      background: var(--gold-soft);
+    }
+
+    .ui-btn.active {
+      background: var(--vermilion);
+      color: #fdf6e7;
+      border-color: var(--vermilion);
+      font-weight: bold;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 3px 2px;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      accent-color: var(--vermilion);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* 底部视角预设栏 */
+    #camera-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      max-width: calc(100vw - 24px);
+      background: rgba(251, 244, 228, 0.93);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .cam-btn {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .cam-btn:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .cam-btn.active {
+      background: var(--vermilion);
+      color: #fdf6e7;
+      border-color: var(--vermilion);
+    }
+
+    /* 史料详情卡片 */
+    #info-card {
+      position: fixed;
+      left: 14px;
+      bottom: 76px;
+      z-index: 25;
+      width: 320px;
+      max-width: calc(100vw - 28px);
+      background: linear-gradient(180deg, rgba(252, 246, 232, 0.97), rgba(242, 232, 209, 0.96));
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 12px 34px rgba(48, 33, 14, 0.3);
+      display: none;
+      overflow: hidden;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ic-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(156, 47, 27, 0.08);
+      border-bottom: 1px solid var(--gold-soft);
+    }
+
+    .ic-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--vermilion);
+      letter-spacing: 1px;
+    }
+
+    .ic-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--gold);
+      background: var(--paper);
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .ic-close:hover {
+      background: var(--vermilion);
+      color: #fdf6e7;
+    }
+
+    .ic-body {
+      padding: 11px 14px 13px;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .ic-tags {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ic-tag {
+      font-size: 10.5px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background: rgba(189, 154, 85, 0.2);
+      color: var(--ink);
+      border: 1px solid var(--gold-soft);
+    }
+
+    .ic-arch {
+      margin-top: 8px;
+      padding: 6px 9px;
+      background: rgba(189, 154, 85, 0.12);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .ic-src {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      text-align: right;
+      border-top: 1px dashed var(--gold-soft);
+      padding-top: 6px;
+    }
+
+    /* 指北针 */
+    #compass {
+      position: fixed;
+      right: 14px;
+      bottom: 76px;
+      z-index: 15;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(246, 239, 224, 0.88);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(48, 33, 14, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--vermilion);
+      pointer-events: none;
+    }
+
+    #compass-needle {
+      position: absolute;
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--vermilion) 50%, var(--ink-soft) 50%);
+      border-radius: 2px;
+    }
+
+    #compass-n {
+      position: absolute;
+      top: 2px;
+      font-size: 9px;
+      color: var(--vermilion);
+    }
+
+    /* 加载遮罩 */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.45s ease;
+    }
+
+    #loader.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-title {
+      font-size: 22px;
+      color: var(--vermilion);
+      letter-spacing: 4px;
+      font-weight: bold;
+    }
+
+    .loader-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 768px) {
+      #title-plate {
+        top: 8px;
+        left: 8px;
+        padding: 7px 10px;
+      }
+      .plate-seal { font-size: 16px; }
+      .plate-info h1 { font-size: 14px; }
+      #hud-panel {
+        top: 8px;
+        right: 8px;
+        width: 220px;
+      }
+      #camera-bar {
+        bottom: 8px;
+        gap: 4px;
+        padding: 5px 7px;
+      }
+      .cam-btn {
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+      #info-card {
+        bottom: 66px;
+        left: 8px;
+      }
+      #compass {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 加载画面 -->
+  <div id="loader">
+    <div class="loader-title">光緒嘉應州城池圖</div>
+    <div class="loader-sub">正在营造 1901 年（清光绪二十七年）三维城防场景……</div>
+  </div>
+
+  <!-- Three.js 画布容器 -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D 悬浮标注层 -->
+  <div id="labels-layer"></div>
+
+  <!-- 左上角铭牌 -->
+  <div id="title-plate">
+    <div class="plate-seal">嘉應州</div>
+    <div class="plate-info">
+      <h1>嘉应州城池图 · 三维城防复现</h1>
+      <div class="sub">依《光绪嘉应州志·卷一》空间布局 · 青砖灰瓦岭南客家形制</div>
+      <span class="era-badge">1901 · 清光绪二十七年</span>
+    </div>
+  </div>
+
+  <!-- 右上角控制面板 -->
+  <div id="hud-panel">
+    <div class="hud-header" id="hud-header">
+      <span>🏯 城防视图与光影控制</span>
+      <span class="hud-toggle-icon" id="hud-toggle-text">▾ 收起</span>
+    </div>
+    <div class="hud-body" id="hud-body">
+      <div>
+        <div class="hud-section-title"><span>光影氛围</span><span>1901 晚清</span></div>
+        <div class="btn-group">
+          <button class="ui-btn active" data-light="morning">清光绪晨曦</button>
+          <button class="ui-btn" data-light="day">午后晴日</button>
+          <button class="ui-btn" data-light="ink">古卷墨韵</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="hud-section-title"><span>地标分类筛选</span></div>
+        <div class="btn-group-2">
+          <button class="ui-btn active" data-cat="all">全部地标</button>
+          <button class="ui-btn" data-cat="defense">城防城门</button>
+          <button class="ui-btn" data-cat="official">官署军营</button>
+          <button class="ui-btn" data-cat="culture">文教庙宇</button>
+          <button class="ui-btn" data-cat="suburb" style="grid-column: span 2;">城外坛庙与梅江</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="hud-section-title"><span>显示选项</span></div>
+        <label class="toggle-row">
+          <span>显示古建筑标注</span>
+          <input type="checkbox" id="chk-labels" checked />
+        </label>
+        <label class="toggle-row">
+          <span>显示城内民居与市廛</span>
+          <input type="checkbox" id="chk-houses" checked />
+        </label>
+        <label class="toggle-row">
+          <span>自动环绕巡游</span>
+          <input type="checkbox" id="chk-orbit" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 史料详情卡片 -->
+  <div id="info-card">
+    <div class="ic-head">
+      <div class="ic-title" id="ic-title">州署</div>
+      <button class="ic-close" id="ic-close" title="关闭">✕</button>
+    </div>
+    <div class="ic-body">
+      <div class="ic-tags" id="ic-tags"></div>
+      <div id="ic-desc"></div>
+      <div class="ic-arch" id="ic-arch"></div>
+      <div class="ic-src">史料依据：《光绪嘉应州志》（光绪二十四年刊本）· 1901 年形制复原</div>
+    </div>
+  </div>
+
+  <!-- 指北针 -->
+  <div id="compass">
+    <span id="compass-n">北</span>
+    <div id="compass-needle"></div>
+  </div>
+
+  <!-- 底部视角预设栏 -->
+  <div id="camera-bar">
+    <button class="cam-btn active" data-cam="birdseye">鸟瞰全景</button>
+    <button class="cam-btn" data-cam="southgate">南门与梅江</button>
+    <button class="cam-btn" data-cam="yamen">州署中轴</button>
+    <button class="cam-btn" data-cam="temple">文庙与学院署</button>
+    <button class="cam-btn" data-cam="jinshan">北城金山</button>
+    <button class="cam-btn" data-cam="drill">东郊较场</button>
+    <button class="cam-btn" data-cam="topdown">仿古平视</button>
+  </div>
+
+  <script>
+    /* ============================================================================
+     * 1901 清光绪嘉应州城池图 · Three.js 3D 城防复现
+     * 坐标系约定：北 = -Z，南 = +Z，西 = -X，东 = +X
+     * 城墙范围：X ∈ [-60, +60] (120 单位)，Z ∈ [-50, +50] (100 单位)
+     * ============================================================================ */
+
+    let scene, camera, renderer, controls;
+    let sunLight, hemiLight, ambientLight;
+    let waterMesh, waterUniforms;
+    let civilianGroup, labelItems = [], clickableMeshes = [];
+    let flags = [], boats = [];
+    let clock = new THREE.Clock();
+
+    // 状态控制
+    let showLabels = true;
+    let activeCategory = "all";
+    let autoOrbit = false;
+    let activeLabelId = null;
+
+    // 相机飞行动画状态
+    let camAnim = null;
+
+    // 材质库（便于切换古卷墨韵与光影）
+    const materials = {};
+
+    /* ----------------------------------------------------------------------------
+     * 1. 程序化纹理生成（无外部图片依赖，保证离线与跨域稳定）
+     * ---------------------------------------------------------------------------- */
+    function createBrickTexture(baseHex, mortarHex, scaleX = 8, scaleY = 4) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = mortarHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const rows = 12, cols = 6;
+      const rh = 256 / rows, cw = 256 / cols;
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2) * (cw / 2);
+        for (let col = -1; col <= cols; col++) {
+          const shade = (Math.random() - 0.5) * 18;
+          ctx.fillStyle = adjustColor(baseHex, shade);
+          ctx.fillRect(col * cw + offset + 2, r * rh + 2, cw - 4, rh - 4);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(scaleX, scaleY);
+      return tex;
+    }
+
+    function createTileRoofTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#48545d";
+      ctx.fillRect(0, 0, 256, 256);
+
+      // 岭南青灰筒瓦纵向瓦垄
+      for (let x = 0; x < 256; x += 16) {
+        const grad = ctx.createLinearGradient(x, 0, x + 16, 0);
+        grad.addColorStop(0, "#313a41");
+        grad.addColorStop(0.45, "#5d6b75");
+        grad.addColorStop(1, "#2b333a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, 0, 15, 256);
+      }
+      // 横向瓦片搭接纹
+      ctx.strokeStyle = "rgba(25, 30, 35, 0.35)";
+      ctx.lineWidth = 2;
+      for (let y = 0; y < 256; y += 24) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(256, y);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 3);
+      return tex;
+    }
+
+    function createGroundTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#c8bd9e";
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = Math.random() * 2.5 + 0.5;
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(110, 128, 88, 0.14)" : "rgba(150, 134, 102, 0.16)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 14);
+      return tex;
+    }
+
+    function createStreetTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#9d927e";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "#7a705e";
+      ctx.lineWidth = 2;
+      for (let y = 0; y < 256; y += 32) {
+        const off = (y / 32 % 2) * 32;
+        for (let x = -32; x < 256; x += 64) {
+          ctx.fillStyle = adjustColor("#afa48f", (Math.random() - 0.5) * 16);
+          ctx.fillRect(x + off + 2, y + 2, 60, 28);
+          ctx.strokeRect(x + off + 2, y + 2, 60, 28);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(10, 2);
+      return tex;
+    }
+
+    function adjustColor(hex, amount) {
+      let col = parseInt(hex.slice(1), 16);
+      let r = Math.min(255, Math.max(0, (col >> 16) + amount));
+      let g = Math.min(255, Math.max(0, ((col >> 8) & 0x00ff) + amount));
+      let b = Math.min(255, Math.max(0, (col & 0x0000ff) + amount));
+      return `rgb(${r|0},${g|0},${b|0})`;
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 2. 初始化材质库
+     * ---------------------------------------------------------------------------- */
+    function initMaterials() {
+      const wallTex = createBrickTexture("#827c71", "#5c564c", 14, 2);
+      const roofTex = createTileRoofTexture();
+      const groundTex = createGroundTexture();
+      const streetTex = createStreetTexture();
+
+      materials.cityWall = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.88, metalness: 0.05 });
+      materials.roofGrey = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.72, metalness: 0.1 });
+      materials.roofOchre = new THREE.MeshStandardMaterial({ color: 0xb68a3e, roughness: 0.55, metalness: 0.18 }); // 文庙/尊贵建筑琉璃黄瓦
+      materials.wallLime = new THREE.MeshStandardMaterial({ color: 0xede5d2, roughness: 0.85 }); // 岭南白灰墙
+      materials.wallOchre = new THREE.MeshStandardMaterial({ color: 0xdccaa8, roughness: 0.85 }); // 淡赭土墙
+      materials.wallRed = new THREE.MeshStandardMaterial({ color: 0x9c3324, roughness: 0.78 }); // 官署/文庙红墙
+      materials.pillarRed = new THREE.MeshStandardMaterial({ color: 0x8c2718, roughness: 0.65 });
+      materials.woodDark = new THREE.MeshStandardMaterial({ color: 0x4b3623, roughness: 0.8 });
+      materials.stone = new THREE.MeshStandardMaterial({ color: 0xa69d8d, roughness: 0.85 });
+      materials.ground = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 });
+      materials.hill = new THREE.MeshStandardMaterial({ color: 0x6f8556, roughness: 0.92 });
+      materials.street = new THREE.MeshStandardMaterial({ map: streetTex, roughness: 0.9 });
+      materials.drillGround = new THREE.MeshStandardMaterial({ color: 0xcab993, roughness: 0.95 });
+      materials.foliage = new THREE.MeshStandardMaterial({ color: 0x4f6d42, roughness: 0.88 });
+      materials.foliageDark = new THREE.MeshStandardMaterial({ color: 0x3a5432, roughness: 0.9 });
+      materials.pond = new THREE.MeshStandardMaterial({ color: 0x4e7b8a, roughness: 0.25, metalness: 0.2 });
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 3. 建筑构件工厂函数（岭南/客家晚清形制）
+     * ---------------------------------------------------------------------------- */
+
+    /**
+     * 创建一座带歇山/悬山青瓦顶、翘角屋脊与红柱白墙的清代厅堂
+     */
+    function createQingHall(w, d, h, opts = {}) {
+      const group = new THREE.Group();
+      const wallMat = opts.wallMat || materials.wallLime;
+      const roofMat = opts.roofMat || materials.roofGrey;
+      const baseH = opts.baseH || 0.7;
+
+      // 石砌台基
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, baseH, d + 1.0), materials.stone);
+      base.position.y = baseH / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      group.add(base);
+
+      // 主体墙身
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+      body.position.y = baseH + h / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      group.add(body);
+
+      // 前廊红木柱
+      if (opts.pillars !== false) {
+        const count = Math.max(2, Math.floor(w / 2.6));
+        for (let i = 0; i <= count; i++) {
+          const px = -w / 2 + (w / count) * i;
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, h, 8), materials.pillarRed);
+          p.position.set(px, baseH + h / 2, d / 2 + 0.15);
+          group.add(p);
+        }
+      }
+
+      // 青灰瓦坡屋顶（四棱锥变形模拟歇山顶）
+      const roofH = opts.roofH || Math.min(3.4, d * 0.42 + 1.0);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1, roofH, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set((w + 2.0) * 0.74, 1, (d + 2.0) * 0.74);
+      roof.position.y = baseH + h + roofH / 2 - 0.15;
+      roof.castShadow = true;
+      roof.receiveShadow = true;
+      group.add(roof);
+
+      // 正脊与两端微翘燕尾脊饰
+      const ridgeLen = Math.max(1.2, w * 0.58);
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(ridgeLen, 0.35, 0.32), materials.stone);
+      ridge.position.y = baseH + h + roofH - 0.18;
+      group.add(ridge);
+
+      // 镬耳墙（可选岭南特色山墙）
+      if (opts.wokEars) {
+        [-w / 2 - 0.15, w / 2 + 0.15].forEach(sx => {
+          const ear = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.32, d * 0.38, 0.35, 12, 1, false, 0, Math.PI), wallMat);
+          ear.rotation.z = Math.PI / 2;
+          ear.rotation.x = Math.PI / 2;
+          ear.position.set(sx, baseH + h + roofH * 0.35, 0);
+          group.add(ear);
+        });
+      }
+
+      // 二层重檐（用于大殿、城楼、阁楼）
+      if (opts.doubleEave) {
+        const w2 = w * 0.74, d2 = d * 0.74, h2 = h * 0.65;
+        const body2 = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, d2), wallMat);
+        body2.position.y = baseH + h + roofH * 0.42 + h2 / 2;
+        body2.castShadow = true;
+        group.add(body2);
+
+        const roof2 = new THREE.Mesh(new THREE.ConeGeometry(1, roofH * 0.85, 4), roofMat);
+        roof2.rotation.y = Math.PI / 4;
+        roof2.scale.set((w2 + 1.8) * 0.74, 1, (d2 + 1.8) * 0.74);
+        roof2.position.y = baseH + h + roofH * 0.42 + h2 + roofH * 0.42 - 0.1;
+        roof2.castShadow = true;
+        group.add(roof2);
+      }
+
+      return group;
+    }
+
+    /**
+     * 创建围墙院落（官署、书院、庙宇通用）
+     */
+    function createCompound(w, d, wallH = 2.6, wallMat = materials.wallLime) {
+      const g = new THREE.Group();
+      const t = 0.5;
+      // 北墙、西墙、东墙
+      const north = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, t), wallMat);
+      north.position.set(0, wallH / 2, -d / 2);
+      const west = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, d), wallMat);
+      west.position.set(-w / 2, wallH / 2, 0);
+      const east = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, d), wallMat);
+      east.position.set(w / 2, wallH / 2, 0);
+      // 南墙留大门开口
+      const segW = (w - 4.2) / 2;
+      const southL = new THREE.Mesh(new THREE.BoxGeometry(segW, wallH, t), wallMat);
+      southL.position.set(-w / 2 + segW / 2, wallH / 2, d / 2);
+      const southR = new THREE.Mesh(new THREE.BoxGeometry(segW, wallH, t), wallMat);
+      southR.position.set(w / 2 - segW / 2, wallH / 2, d / 2);
+
+      // 院内石板地坪
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.4, d - 0.4), materials.street);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = 0.06;
+      floor.receiveShadow = true;
+
+      [north, west, east, southL, southR].forEach(m => {
+        m.castShadow = true;
+        m.receiveShadow = true;
+        g.add(m);
+      });
+      g.add(floor);
+      return g;
+    }
+
+    /**
+     * 创建八角/四角亭阁（朱衣亭、催官亭、观澜阁、大榕阁）
+     */
+    function createPavilion(radius = 2.6, height = 3.8, doubleRoof = false) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.6, radius + 0.9, 0.9, 8), materials.stone);
+      base.position.y = 0.45;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      g.add(base);
+
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, height, 8), materials.pillarRed);
+        p.position.set(Math.cos(ang) * (radius - 0.3), 0.9 + height / 2, Math.sin(ang) * (radius - 0.3));
+        p.castShadow = true;
+        g.add(p);
+      }
+
+      const roof1 = new THREE.Mesh(new THREE.ConeGeometry(radius + 1.1, 2.2, 6), materials.roofGrey);
+      roof1.position.y = 0.9 + height + 0.9;
+      roof1.castShadow = true;
+      g.add(roof1);
+
+      if (doubleRoof) {
+        const roof2 = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.72, 1.9, 6), materials.roofGrey);
+        roof2.position.y = 0.9 + height + 2.5;
+        roof2.castShadow = true;
+        g.add(roof2);
+      }
+      return g;
+    }
+
+    /**
+     * 创建岭南松树 / 榕树
+     */
+    function createTree(x, z, scale = 1.0, isBanyan = false) {
+      const g = new THREE.Group();
+      const trunkH = (isBanyan ? 2.4 : 2.8) * scale;
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22 * scale, 0.45 * scale, trunkH, 7),
+        materials.woodDark
+      );
+      trunk.position.y = trunkH / 2;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const crownMat = Math.random() > 0.45 ? materials.foliage : materials.foliageDark;
+      if (isBanyan) {
+        // 大榕树宽阔树冠
+        const mainC = new THREE.Mesh(new THREE.SphereGeometry(2.8 * scale, 10, 8), crownMat);
+        mainC.scale.set(1.25, 0.65, 1.25);
+        mainC.position.y = trunkH + 1.2 * scale;
+        mainC.castShadow = true;
+        g.add(mainC);
+      } else {
+        const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5 * scale, 1), crownMat);
+        c1.scale.set(1, 0.8, 1);
+        c1.position.y = trunkH + 1.0 * scale;
+        c1.castShadow = true;
+        g.add(c1);
+      }
+      g.position.set(x, 0, z);
+      return g;
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 4. 城墙、城门与金山地形建造
+     * ---------------------------------------------------------------------------- */
+    function buildTerrainAndRiver() {
+      // 广袤地面
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(460, 460), materials.ground);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // 梅江河道（城南 Z = 72 ~ 112）
+      const riverGeo = new THREE.PlaneGeometry(460, 42, 64, 16);
+      const riverMat = new THREE.MeshStandardMaterial({
+        color: 0x4b7d91,
+        roughness: 0.22,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.92
+      });
+      waterMesh = new THREE.Mesh(riverGeo, riverMat);
+      waterMesh.rotation.x = -Math.PI / 2;
+      waterMesh.position.set(0, -0.15, 92);
+      waterMesh.receiveShadow = true;
+      scene.add(waterMesh);
+
+      // 梅江北岸石砌护堤
+      const bank = new THREE.Mesh(new THREE.BoxGeometry(220, 1.2, 3.2), materials.stone);
+      bank.position.set(0, 0.45, 70.5);
+      bank.receiveShadow = true;
+      scene.add(bank);
+
+      // 金山（城北正中，横跨北城墙内侧，严格对应城池图“金山”位置）
+      const jinshan = new THREE.Group();
+      const hillParts = [
+        { x: 0, z: -42, rx: 16, ry: 13.5, rz: 12 },
+        { x: -10, z: -44, rx: 11, ry: 9.0, rz: 9 },
+        { x: 11, z: -43, rx: 12, ry: 9.5, rz: 9.5 },
+        { x: 1, z: -36, rx: 12, ry: 7.2, rz: 8 }
+      ];
+      hillParts.forEach(p => {
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 2), materials.hill);
+        m.scale.set(p.rx, p.ry, p.rz);
+        m.position.set(p.x, p.ry * 0.35, p.z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        jinshan.add(m);
+      });
+      // 金山松林
+      const treeCoords = [
+        [-7, -42], [-2, -46], [5, -45], [10, -40], [-12, -40], [0, -37], [6, -39], [-5, -38]
+      ];
+      treeCoords.forEach(([tx, tz]) => {
+        const t = createTree(tx, tz, 0.95);
+        t.position.y = 4.5 + Math.random() * 2.5;
+        jinshan.add(t);
+      });
+      scene.add(jinshan);
+
+      // 城内主干石板街道（连接东西南北门）
+      const streets = [
+        { x: 0, z: 3, w: 116, d: 3.8 },    // 东西门大街
+        { x: 16, z: 22, w: 3.8, d: 54 },   // 南门至州署大街
+        { x: -6, z: 18, w: 3.4, d: 62 },   // 文澜门至文庙/北门通道
+        { x: -12, z: -24, w: 3.2, d: 50 }, // 北门通道
+        { x: 24, z: -18, w: 3.0, d: 62 }   // 城东纵街
+      ];
+      streets.forEach(s => {
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.d), materials.street);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(s.x, 0.04, s.z);
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      });
+
+      // 梅江木船（2 艘舢板）
+      for (let i = 0; i < 2; i++) {
+        const boat = new THREE.Group();
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.65, 1.5), materials.woodDark);
+        hull.position.y = 0.25;
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.2, 8, 1, false, 0, Math.PI), materials.wallOchre);
+        canopy.rotation.z = Math.PI / 2;
+        canopy.position.y = 0.6;
+        boat.add(hull, canopy);
+        boat.position.set(-40 + i * 75, 0.05, 84 + i * 9);
+        boat.userData = { speed: 1.6 + i * 0.7, dir: i === 0 ? 1 : -1 };
+        scene.add(boat);
+        boats.push(boat);
+      }
+    }
+
+    function buildCityWalls() {
+      const wallGroup = new THREE.Group();
+      const wallH = 6.2;
+      const wallT = 3.8;
+
+      // 辅助函数：生成带女墙垛口的一段城墙
+      function addWallSegment(x1, z1, x2, z2) {
+        const dx = x2 - x1, dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+        const ang = Math.atan2(dx, dz);
+
+        const seg = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(wallT, wallH, len), materials.cityWall);
+        body.position.y = wallH / 2;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        seg.add(body);
+
+        // 顶部垛口（女墙）
+        const merlonCount = Math.floor(len / 3.0);
+        for (let i = 0; i < merlonCount; i++) {
+          const offset = -len / 2 + 1.5 + i * 3.0;
+          const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.15, 1.5), materials.cityWall);
+          m1.position.set(wallT / 2 - 0.35, wallH + 0.55, offset);
+          m1.castShadow = true;
+          const m2 = m1.clone();
+          m2.position.x = -wallT / 2 + 0.35;
+          seg.add(m1, m2);
+        }
+
+        seg.position.set(cx, 0, cz);
+        seg.rotation.y = ang;
+        wallGroup.add(seg);
+      }
+
+      // 四面城墙（120 × 100，在城门处留出通道或由城楼跨接）
+      addWallSegment(-60, -50, 60, -50); // 北墙
+      addWallSegment(60, -50, 60, 50);   // 东墙
+      addWallSegment(60, 50, -60, 50);   // 南墙
+      addWallSegment(-60, 50, -60, -50); // 西墙
+
+      // 四角角楼 / 亭阁
+      // 西北角楼 & 西南角楼
+      [[-60, -50], [-60, 50]].forEach(([x, z]) => {
+        const tower = createQingHall(5.4, 5.4, 3.2, { roofMat: materials.roofGrey, pillars: false });
+        tower.position.set(x, wallH, z);
+        wallGroup.add(tower);
+      });
+
+      scene.add(wallGroup);
+    }
+
+    /**
+     * 创建带拱形门洞与重檐城楼的城门
+     */
+    function createCityGate(x, z, rotY = 0, hasBarbican = false) {
+      const g = new THREE.Group();
+      // 城台墩台
+      const base = new THREE.Mesh(new THREE.BoxGeometry(11.5, 6.8, 6.2), materials.cityWall);
+      base.position.y = 3.4;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      g.add(base);
+
+      // 拱形门洞（深色阴影块模拟）
+      const arch = new THREE.Mesh(new THREE.BoxGeometry(3.6, 4.2, 6.5), materials.woodDark);
+      arch.position.y = 2.1;
+      g.add(arch);
+
+      // 重檐歇山城楼
+      const tower = createQingHall(10.2, 5.4, 3.4, {
+        wallMat: materials.wallRed,
+        roofMat: materials.roofGrey,
+        doubleEave: true,
+        baseH: 0.4
+      });
+      tower.position.y = 6.8;
+      g.add(tower);
+
+      // 瓮城（东门/南门等可选）
+      if (hasBarbican) {
+        const barb = new THREE.Mesh(new THREE.BoxGeometry(13.5, 4.6, 6.5), materials.cityWall);
+        barb.position.set(0, 2.3, 5.8);
+        barb.castShadow = true;
+        g.add(barb);
+      }
+
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      return g;
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 5. 史料地标数据与三维场景装配（严格对照 1901 《光绪嘉应州志·城池图》）
+     * ---------------------------------------------------------------------------- */
+    const LANDMARKS_DATA = [
+      // === 城防城门 ===
+      {
+        id: "north_gate", name: "北门 · 镇汉楼", cat: "defense", catName: "城防城门",
+        pos: [-14, 0, -50], labelH: 15, camOff: [0, 22, -26],
+        desc: "嘉应州城北门，城楼名「镇汉楼」，扼守北出平远、镇平（今蕉岭）与闽赣边界要道。1901 年时城垣与城楼犹存。",
+        arch: "砖石城台券顶门洞，上建重檐歇山青瓦城楼，红柱朱墙。"
+      },
+      {
+        id: "duojin_tower", name: "夺锦楼", cat: "defense", catName: "城防城门",
+        pos: [24, 0, -50], labelH: 14, camOff: [10, 20, -24],
+        desc: "位于北城墙东段、金山之东，寓意嘉应州文风鼎盛、科举夺锦，兼具城北眺望哨楼功能。",
+        arch: "骑城二层重檐楼阁，青砖灰瓦，视野俯瞰城北郊野。"
+      },
+      {
+        id: "zhuyi_pavilion", name: "朱衣亭", cat: "defense", catName: "城防城门",
+        pos: [60, 0, -50], labelH: 13, camOff: [20, 18, -20],
+        desc: "矗立于州城东北角城垣之上，取「朱衣点头」典故，寄托文运昌隆之意，同时充当东北角望亭。",
+        arch: "六角重檐攒尖顶亭阁，坐落于东北角墩台之上。"
+      },
+      {
+        id: "east_gate", name: "东门", cat: "defense", catName: "城防城门",
+        pos: [60, 0, 4], labelH: 15, camOff: [28, 22, 10],
+        desc: "州城东门，出城即通东郊较场、松口水陆商道及东山书院方向，是晚清客家商旅东出韩江的重要门户。",
+        arch: "砖砌城门配外凸瓮城与重檐城楼，垛口严密。"
+      },
+      {
+        id: "cuiguan_pavilion", name: "催官亭", cat: "defense", catName: "城防城门",
+        pos: [60, 0, 50], labelH: 13, camOff: [20, 18, 22],
+        desc: "位于州城东南角城垣之上，临近梅江，与东北角朱衣亭遥相呼应，为风水望亭与城防哨点。",
+        arch: "六角青瓦亭阁，红木廊柱，俯瞰东南江面。"
+      },
+      {
+        id: "south_gate", name: "南门（老南门 · 凌风楼）", cat: "defense", catName: "城防城门",
+        pos: [16, 0, 50], labelH: 16, camOff: [8, 22, 32],
+        desc: "嘉应州城正南主门，城楼名「凌风楼」。门外紧邻梅江码头与市廛，是清代商船往来潮汕与下南洋的繁华咽喉。",
+        arch: "高大青砖城台，上建重檐凌风楼，面朝梅江碧波。"
+      },
+      {
+        id: "wenlan_gate", name: "文澜门", cat: "defense", catName: "城防城门",
+        pos: [-6, 0, 50], labelH: 15, camOff: [-6, 20, 30],
+        desc: "位于南墙偏西，正对城内文庙（学宫）中轴线，专主州城文脉，门外即大榕阁与梅江。",
+        arch: "青砖拱门与歇山城楼，与北侧文庙大成殿南北贯通。"
+      },
+      {
+        id: "west_gate", name: "西门", cat: "defense", catName: "城防城门",
+        pos: [-60, 0, 2], labelH: 15, camOff: [-28, 22, 10],
+        desc: "州城西门，外接山川坛、社稷坛、育婴堂及西出兴宁、五华官道。",
+        arch: "青砖券门城台与重檐城楼，两侧城墙设女墙垛口。"
+      },
+
+      // === 官署军营 ===
+      {
+        id: "yamen", name: "嘉应州署", cat: "official", catName: "官署军营",
+        pos: [14, 0, -8], labelH: 12, camOff: [4, 24, 28],
+        desc: "清代嘉应直隶州最高行政衙署（辖兴宁、长乐、平远、镇平四县）。1901 年时仍为全州政务中枢，仪门、大堂、二堂与内宅序列严整。",
+        arch: "多进四合院官署群：前设照壁与仪门，中为红柱青瓦大堂，东附吏目署，南设监狱。"
+      },
+      {
+        id: "limu", name: "吏目署", cat: "official", catName: "官署军营",
+        pos: [28, 0, -4], labelH: 9, camOff: [12, 18, 18],
+        desc: "州署东侧佐贰官衙门，掌管捕盗、狱政与城内治安巡查。",
+        arch: "岭南青砖灰瓦小院落，紧邻州署东墙。"
+      },
+      {
+        id: "youji", name: "游击署", cat: "official", catName: "官署军营",
+        pos: [-10, 0, -22], labelH: 11, camOff: [-12, 22, 22],
+        desc: "清代嘉应营游击驻防衙署，背倚金山，统领州城及周边绿营兵马，是城防核心指挥所。",
+        arch: "依金山南麓而建的多进武官衙署，高墙阔院。"
+      },
+      {
+        id: "chengshou", name: "城守署", cat: "official", catName: "官署军营",
+        pos: [36, 0, 26], labelH: 11, camOff: [16, 22, 22],
+        desc: "城守营驻地，专司嘉应州城池防务、城门启闭与夜间巡防，位置紧靠东门与南门之间。",
+        arch: "硬山青瓦兵营院落，设演武小坪与值房。"
+      },
+      {
+        id: "xueyuan", name: "学院署（考棚）", cat: "official", catName: "官署军营",
+        pos: [-34, 0, 22], labelH: 12, camOff: [-16, 26, 26],
+        desc: "广东学政按临嘉应州主持院试（考秀才）的驻节衙署与考棚。1901 年科举尚未废除，每逢岁科两试，四县学子云集于此。",
+        arch: "宏大的三进官署建筑群，含照壁、龙门、大堂与东西号舍。"
+      },
+
+      // === 文教庙宇 ===
+      {
+        id: "confucian_temple", name: "文庙 · 学宫", cat: "culture", catName: "文教庙宇",
+        pos: [-4, 0, 28], labelH: 13, camOff: [0, 24, 28],
+        desc: "嘉应州学宫，内有大成殿、明伦堂、教谕署与训导署，前凿半圆形泮池并架石桥，直通文澜门，彰显「人文秀区」底蕴。",
+        arch: "红墙琉璃黄瓦重檐大成殿，前设泮池石桥与棂星门。"
+      },
+      {
+        id: "chenghuang", name: "城隍庙 · 培风书院", cat: "culture", catName: "文教庙宇",
+        pos: [38, 0, -30], labelH: 11, camOff: [16, 22, 20],
+        desc: "城内东北隅重要礼教区，城隍庙护佑一州百姓，南邻清代著名官办书院「培风书院」与「节孝祠」。",
+        arch: "岭南镬耳山墙与青砖灰瓦院落毗连分布。"
+      },
+      {
+        id: "ludi", name: "吕帝庙 · 射圃", cat: "culture", catName: "文教庙宇",
+        pos: [6, 0, -26], labelH: 10, camOff: [10, 18, 18],
+        desc: "坐落于金山南坡东侧，吕帝庙奉祀吕祖，旁设射圃为生员习射之处。",
+        arch: "依山叠建的小型庙宇与开阔习射草坪。"
+      },
+      {
+        id: "wengong", name: "文公庙 · 三帝庙", cat: "culture", catName: "文教庙宇",
+        pos: [-44, 0, 38], labelH: 9, camOff: [-14, 18, 18],
+        desc: "位于城内西南隅，奉祀韩愈（韩文公）等先贤，体现梅州崇文重教的客家传统。",
+        arch: "青砖灰瓦传统祠庙形制，掩映于老城民居之间。"
+      },
+
+      // === 城外坛庙与梅江 ===
+      {
+        id: "drill_ground", name: "东郊较场", cat: "suburb", catName: "城外坛庙",
+        pos: [82, 0, -22], labelH: 12, camOff: [26, 24, 24],
+        desc: "位于东门外东北侧，是清代嘉应营操练兵马、检阅武艺的宏大演武场，北侧建有关帝庙（武庙）。",
+        arch: "开阔夯土演武坪，设高台演武厅（点将台）与清军旗杆。"
+      },
+      {
+        id: "guandi", name: "关帝庙", cat: "suburb", catName: "城外坛庙",
+        pos: [80, 0, -52], labelH: 11, camOff: [18, 20, 18],
+        desc: "位于城东北角外、较场之北，清代每逢祭祀与出兵必于此致祭关圣帝君。",
+        arch: "红墙青瓦殿宇，气势庄严。"
+      },
+      {
+        id: "north_altars", name: "文昌庙 · 先农坛 · 义仓", cat: "suburb", catName: "城外坛庙",
+        pos: [-10, 0, -72], labelH: 10, camOff: [0, 22, -26],
+        desc: "北门外礼制与民生建筑带：文昌庙祈文运，先农坛行籍田礼，义仓储粮备荒；西北角另设厉坛。",
+        arch: "礼制石坛配青瓦厅堂与高大硬山粮仓。"
+      },
+      {
+        id: "guanlan", name: "观澜阁 · 保安祠", cat: "suburb", catName: "城外坛庙",
+        pos: [22, 0, 63], labelH: 11, camOff: [12, 18, 24],
+        desc: "建于南门外梅江北岸高台之上，登阁可观梅江奔流，旁设保安祠护佑江上商旅平安。",
+        arch: "临江石砌高台，上建重檐六角观澜阁与青瓦祠堂。"
+      },
+      {
+        id: "darong", name: "大榕阁", cat: "suburb", catName: "城外坛庙",
+        pos: [-12, 0, 62], labelH: 10, camOff: [-10, 18, 22],
+        desc: "位于文澜门外梅江岸畔，古榕参天、亭阁荫蔽，为清代士子渡江休憩与送别胜地。",
+        arch: "临江歇山小阁，旁植巨型岭南古榕。"
+      },
+      {
+        id: "west_altars", name: "社稷坛 · 山川坛 · 养济院", cat: "suburb", catName: "城外坛庙",
+        pos: [-78, 0, -14], labelH: 10, camOff: [-26, 22, 14],
+        desc: "西门外北侧礼制与慈善区：社稷坛、山川坛为官府春秋祭祀重地，养济院收养孤贫。",
+        arch: "方形石砌祭坛与青瓦平房院落。"
+      },
+      {
+        id: "dajue", name: "大觉寺 · 育婴堂", cat: "suburb", catName: "城外坛庙",
+        pos: [-80, 0, 34], labelH: 11, camOff: [-24, 22, 18],
+        desc: "位于城西南郊，大觉寺（祝圣殿）为州城名刹，北邻育婴堂等清代地方善堂。",
+        arch: "三进佛寺殿宇，青砖灰瓦，古木环绕。"
+      }
+    ];
+
+    function buildLandmarks() {
+      const registerClickable = (obj, data) => {
+        obj.traverse(child => {
+          if (child.isMesh) {
+            child.userData.landmarkId = data.id;
+            clickableMeshes.push(child);
+          }
+        });
+        // 注册 3D 悬浮标签
+        const el = document.createElement("div");
+        el.className = `landmark-label cat-${data.cat}`;
+        el.textContent = data.name;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectLandmark(data.id);
+        });
+        document.getElementById("labels-layer").appendChild(el);
+        labelItems.push({
+          id: data.id,
+          cat: data.cat,
+          el,
+          worldPos: new THREE.Vector3(data.pos[0], data.labelH, data.pos[2])
+        });
+      };
+
+      const byId = id => LANDMARKS_DATA.find(d => d.id === id);
+
+      // 1. 城门与城楼
+      const nGate = createCityGate(-14, -50, Math.PI, false);
+      scene.add(nGate); registerClickable(nGate, byId("north_gate"));
+
+      const duojin = createQingHall(9, 5, 3.5, { wallMat: materials.wallRed, doubleEave: true, baseH: 0.4 });
+      duojin.position.set(24, 6.2, -50);
+      scene.add(duojin); registerClickable(duojin, byId("duojin_tower"));
+
+      const zhuyi = createPavilion(2.8, 3.6, true);
+      zhuyi.position.set(60, 6.2, -50);
+      scene.add(zhuyi); registerClickable(zhuyi, byId("zhuyi_pavilion"));
+
+      const eGate = createCityGate(60, 4, Math.PI / 2, true);
+      scene.add(eGate); registerClickable(eGate, byId("east_gate"));
+
+      const cuiguan = createPavilion(2.8, 3.6, true);
+      cuiguan.position.set(60, 6.2, 50);
+      scene.add(cuiguan); registerClickable(cuiguan, byId("cuiguan_pavilion"));
+
+      const sGate = createCityGate(16, 50, 0, false);
+      scene.add(sGate); registerClickable(sGate, byId("south_gate"));
+
+      const wLanGate = createCityGate(-6, 50, 0, false);
+      scene.add(wLanGate); registerClickable(wLanGate, byId("wenlan_gate"));
+
+      const wGate = createCityGate(-60, 2, -Math.PI / 2, false);
+      scene.add(wGate); registerClickable(wGate, byId("west_gate"));
+
+      // 2. 嘉应州署（中轴多进官署 + 照壁 + 监狱）
+      const yamen = new THREE.Group();
+      yamen.add(createCompound(22, 24, 2.8, materials.wallOchre));
+      const yMain = createQingHall(13, 7, 3.8, { wallMat: materials.wallLime, doubleEave: true, wokEars: true });
+      yMain.position.set(0, 0, -2);
+      const yRear = createQingHall(11, 5.5, 3.0, { wallMat: materials.wallLime });
+      yRear.position.set(0, 0, -8.5);
+      const yGate = createQingHall(7.5, 3.4, 2.8, { wallMat: materials.wallRed });
+      yGate.position.set(0, 0, 10.5);
+      // 照壁
+      const screenWall = new THREE.Mesh(new THREE.BoxGeometry(7, 3.0, 0.7), materials.wallRed);
+      screenWall.position.set(0, 1.5, 14.5);
+      screenWall.castShadow = true;
+      // 监狱（南侧）
+      const prison = createCompound(7.5, 6, 3.0, materials.cityWall);
+      prison.position.set(2, 0, 18.5);
+      yamen.add(yMain, yRear, yGate, screenWall, prison);
+      yamen.position.set(14, 0, -8);
+      scene.add(yamen); registerClickable(yamen, byId("yamen"));
+
+      // 吏目署
+      const limu = new THREE.Group();
+      limu.add(createCompound(9, 10, 2.2));
+      const lmHall = createQingHall(6, 4.2, 2.6, { wokEars: true });
+      lmHall.position.set(0, 0, -1.2);
+      limu.add(lmHall);
+      limu.position.set(28, 0, -4);
+      scene.add(limu); registerClickable(limu, byId("limu"));
+
+      // 游击署
+      const youji = new THREE.Group();
+      youji.add(createCompound(16, 16, 2.6, materials.wallOchre));
+      const yjHall = createQingHall(10.5, 6, 3.4, { doubleEave: true });
+      yjHall.position.set(0, 0, -2.5);
+      const yjGate = createQingHall(6.5, 3.2, 2.5, { wallMat: materials.wallRed });
+      yjGate.position.set(0, 0, 6.8);
+      youji.add(yjHall, yjGate);
+      youji.position.set(-10, 0, -22);
+      scene.add(youji); registerClickable(youji, byId("youji"));
+
+      // 城守署
+      const chengshou = new THREE.Group();
+      chengshou.add(createCompound(16, 18, 2.6, materials.wallOchre));
+      const csHall = createQingHall(10, 5.8, 3.2, { wokEars: true });
+      csHall.position.set(0, 0, -3);
+      const csFront = createQingHall(7, 3.4, 2.5, { wallMat: materials.wallRed });
+      csFront.position.set(0, 0, 7.2);
+      chengshou.add(csHall, csFront);
+      chengshou.position.set(36, 0, 26);
+      scene.add(chengshou); registerClickable(chengshou, byId("chengshou"));
+
+      // 学院署（考棚）
+      const xueyuan = new THREE.Group();
+      xueyuan.add(createCompound(22, 24, 2.8, materials.wallLime));
+      const xyMain = createQingHall(13, 6.8, 3.6, { doubleEave: true, wokEars: true });
+      xyMain.position.set(0, 0, -4);
+      const xyWingL = createQingHall(3.2, 12, 2.4, { pillars: false });
+      xyWingL.position.set(-7.5, 0, 3);
+      const xyWingR = xyWingL.clone();
+      xyWingR.position.x = 7.5;
+      const xyGate = createQingHall(8, 3.4, 2.8, { wallMat: materials.wallRed });
+      xyGate.position.set(0, 0, 10.8);
+      xueyuan.add(xyMain, xyWingL, xyWingR, xyGate);
+      xueyuan.position.set(-34, 0, 22);
+      scene.add(xueyuan); registerClickable(xueyuan, byId("xueyuan"));
+
+      // 3. 文庙 · 学宫（红墙黄瓦大成殿 + 半圆泮池石桥）
+      const temple = new THREE.Group();
+      temple.add(createCompound(20, 26, 2.8, materials.wallRed));
+      const dacheng = createQingHall(12.5, 7.2, 4.0, {
+        wallMat: materials.wallRed,
+        roofMat: materials.roofOchre,
+        doubleEave: true
+      });
+      dacheng.position.set(0, 0, -5.5);
+      const minglun = createQingHall(9.5, 5.0, 3.0, { wallMat: materials.wallLime });
+      minglun.position.set(0, 0, 2.5);
+      // 泮池（半圆形水池 + 石桥）
+      const pond = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.25, 16, 1, false, 0, Math.PI), materials.pond);
+      pond.position.set(0, 0.14, 9.5);
+      pond.rotation.y = Math.PI / 2;
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 5.0), materials.stone);
+      bridge.position.set(0, 0.32, 9.5);
+      temple.add(dacheng, minglun, pond, bridge);
+      temple.position.set(-4, 0, 28);
+      scene.add(temple); registerClickable(temple, byId("confucian_temple"));
+
+      // 城隍庙 · 培风书院 · 节孝祠
+      const chGroup = new THREE.Group();
+      const chTemple = createCompound(12, 12, 2.4, materials.wallRed);
+      chTemple.add(createQingHall(7.5, 4.8, 3.0, { wallMat: materials.wallRed, wokEars: true }));
+      chTemple.position.set(-4, 0, -4);
+      const peifeng = createCompound(12, 11, 2.4, materials.wallLime);
+      peifeng.add(createQingHall(7.5, 4.6, 2.8, { wokEars: true }));
+      peifeng.position.set(4, 0, 5);
+      chGroup.add(chTemple, peifeng);
+      chGroup.position.set(38, 0, -30);
+      scene.add(chGroup); registerClickable(chGroup, byId("chenghuang"));
+
+      // 吕帝庙 · 射圃
+      const ludi = new THREE.Group();
+      ludi.add(createQingHall(6.5, 4.5, 2.8, { wallMat: materials.wallRed }));
+      const archery = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), materials.drillGround);
+      archery.rotation.x = -Math.PI / 2;
+      archery.position.set(-7, 0.08, 0);
+      ludi.add(archery);
+      ludi.position.set(6, 0, -26);
+      scene.add(ludi); registerClickable(ludi, byId("ludi"));
+
+      // 文公庙 · 三帝庙
+      const wengong = new THREE.Group();
+      wengong.add(createCompound(10, 10, 2.2));
+      wengong.add(createQingHall(6.2, 4.2, 2.6, { wokEars: true }));
+      wengong.position.set(-44, 0, 38);
+      scene.add(wengong); registerClickable(wengong, byId("wengong"));
+
+      // 4. 城外坛庙与较场
+      // 东郊较场（演武厅 + 点将台 + 清军旗杆）
+      const drill = new THREE.Group();
+      const field = new THREE.Mesh(new THREE.PlaneGeometry(28, 36), materials.drillGround);
+      field.rotation.x = -Math.PI / 2;
+      field.position.y = 0.06;
+      field.receiveShadow = true;
+      const terrace = new THREE.Mesh(new THREE.BoxGeometry(10, 1.8, 7), materials.stone);
+      terrace.position.set(0, 0.9, -12);
+      terrace.castShadow = true;
+      const drillHall = createQingHall(8, 4.8, 3.0, { wallMat: materials.wallRed });
+      drillHall.position.set(0, 1.8, -12);
+      drill.add(field, terrace, drillHall);
+      // 旗杆与飘动清旗
+      [[-8, -10], [8, -10]].forEach(([fx, fz]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 11, 8), materials.woodDark);
+        pole.position.set(fx, 5.5, fz);
+        const flag = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.2, 2.0, 6, 2),
+          new THREE.MeshStandardMaterial({ color: 0xd4a438, side: THREE.DoubleSide, roughness: 0.7 })
+        );
+        flag.position.set(fx + 1.6, 9.5, fz);
+        drill.add(pole, flag);
+        flags.push(flag);
+      });
+      drill.position.set(82, 0, -22);
+      scene.add(drill); registerClickable(drill, byId("drill_ground"));
+
+      // 关帝庙
+      const guandi = new THREE.Group();
+      guandi.add(createCompound(12, 12, 2.6, materials.wallRed));
+      guandi.add(createQingHall(8, 5, 3.2, { wallMat: materials.wallRed, doubleEave: true }));
+      guandi.position.set(80, 0, -52);
+      scene.add(guandi); registerClickable(guandi, byId("guandi"));
+
+      // 北门外：文昌庙 · 先农坛 · 义仓 + 厉坛
+      const nAltars = new THREE.Group();
+      const wenchang = createQingHall(7.5, 4.8, 3.0, { wallMat: materials.wallRed });
+      wenchang.position.set(-12, 0, 0);
+      const xiannong = new THREE.Mesh(new THREE.BoxGeometry(7, 1.4, 7), materials.stone);
+      xiannong.position.set(0, 0.7, 0);
+      const granary = createQingHall(9, 5.4, 3.2, { wallMat: materials.wallOchre, wokEars: true });
+      granary.position.set(12, 0, 0);
+      nAltars.add(wenchang, xiannong, granary);
+      nAltars.position.set(-10, 0, -72);
+      scene.add(nAltars); registerClickable(nAltars, byId("north_altars"));
+
+      // 西北厉坛
+      const litan = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.3, 6.5), materials.stone);
+      litan.position.set(-56, 0.65, -72);
+      scene.add(litan);
+
+      // 南门外临江：观澜阁 · 保安祠
+      const guanlan = new THREE.Group();
+      const glBase = new THREE.Mesh(new THREE.CylinderGeometry(8, 9.2, 1.6, 12), materials.stone);
+      glBase.position.y = 0.8;
+      const glPav = createPavilion(3.2, 4.0, true);
+      glPav.position.set(-2.5, 1.6, 0);
+      const baoan = createQingHall(6.2, 4.4, 2.6, { wokEars: true });
+      baoan.position.set(4.2, 1.6, 0.6);
+      guanlan.add(glBase, glPav, baoan);
+      guanlan.position.set(22, 0, 63);
+      scene.add(guanlan); registerClickable(guanlan, byId("guanlan"));
+
+      // 文澜门外：大榕阁 + 巨型古榕
+      const darong = new THREE.Group();
+      const drPav = createPavilion(2.6, 3.4, false);
+      const banyan = createTree(-4.2, 1.2, 1.65, true);
+      darong.add(drPav, banyan);
+      darong.position.set(-12, 0, 62);
+      scene.add(darong); registerClickable(darong, byId("darong"));
+
+      // 西门外：社稷坛 · 山川坛 · 养济院
+      const wAltars = new THREE.Group();
+      const sheji = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.4, 6.5), materials.stone);
+      sheji.position.set(0, 0.7, -8);
+      const shanchuan = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.4, 6.5), materials.stone);
+      shanchuan.position.set(-4, 0.7, 10);
+      const yangji = createQingHall(7.5, 4.5, 2.4, { wallMat: materials.wallOchre });
+      yangji.position.set(2, 0, -20);
+      wAltars.add(sheji, shanchuan, yangji);
+      wAltars.position.set(-78, 0, -14);
+      scene.add(wAltars); registerClickable(wAltars, byId("west_altars"));
+
+      // 西南郊：大觉寺 · 育婴堂
+      const dajue = new THREE.Group();
+      dajue.add(createCompound(14, 15, 2.4, materials.wallOchre));
+      dajue.add(createQingHall(9, 5.2, 3.2, { wallMat: materials.wallRed, doubleEave: true }));
+      dajue.position.set(-80, 0, 34);
+      scene.add(dajue); registerClickable(dajue, byId("dajue"));
+    }
+
+    /**
+     * 城内传统岭南/客家民居与市廛填充（可切换显隐）
+     */
+    function buildCivilianFabric() {
+      civilianGroup = new THREE.Group();
+      const blocks = [
+        { x: -42, z: -26, cols: 3, rows: 3 },
+        { x: -42, z: -6,  cols: 3, rows: 2 },
+        { x: -24, z: -4,  cols: 2, rows: 2 },
+        { x: 42,  z: -8,  cols: 2, rows: 3 },
+        { x: 46,  z: 10,  cols: 2, rows: 2 },
+        { x: 16,  z: 28,  cols: 2, rows: 3 },
+        { x: -22, z: 38,  cols: 2, rows: 1 }
+      ];
+
+      blocks.forEach(b => {
+        for (let r = 0; r < b.rows; r++) {
+          for (let c = 0; c < b.cols; c++) {
+            const w = 4.2 + Math.random() * 1.6;
+            const d = 3.2 + Math.random() * 1.2;
+            const h = 2.0 + Math.random() * 0.6;
+            const house = createQingHall(w, d, h, {
+              wallMat: Math.random() > 0.4 ? materials.wallLime : materials.wallOchre,
+              pillars: false,
+              baseH: 0.3,
+              roofH: 1.35,
+              wokEars: Math.random() > 0.55
+            });
+            house.position.set(b.x + c * 6.5, 0, b.z + r * 5.6);
+            if (Math.random() > 0.7) house.rotation.y = Math.PI / 2;
+            civilianGroup.add(house);
+          }
+        }
+      });
+
+      // 城内外点缀绿树
+      const treeSpots = [
+        [-52, -38], [-50, 14], [50, -40], [50, 40], [26, 40], [-18, 12],
+        [4, 42], [72, 24], [-72, 4], [42, 62], [-36, 62], [38, -64]
+      ];
+      treeSpots.forEach(([tx, tz]) => {
+        civilianGroup.add(createTree(tx, tz, 0.9 + Math.random() * 0.45));
+      });
+
+      scene.add(civilianGroup);
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 6. 光影氛围切换（晨曦 / 晴日 / 古卷墨韵）
+     * ---------------------------------------------------------------------------- */
+    function applyLightingMode(mode) {
+      if (mode === "morning") {
+        scene.background = new THREE.Color(0xe6dcc6);
+        scene.fog = new THREE.FogExp2(0xe6dcc6, 0.0024);
+        sunLight.color.setHex(0xffe1b8);
+        sunLight.intensity = 1.35;
+        sunLight.position.set(110, 85, 70);
+        hemiLight.color.setHex(0xfff4e0);
+        hemiLight.groundColor.setHex(0x7c7058);
+        hemiLight.intensity = 0.65;
+        ambientLight.intensity = 0.32;
+        renderer.domElement.style.filter = "none";
+      } else if (mode === "day") {
+        scene.background = new THREE.Color(0xd8e5eb);
+        scene.fog = new THREE.FogExp2(0xd8e5eb, 0.0014);
+        sunLight.color.setHex(0xfffaf0);
+        sunLight.intensity = 1.5;
+        sunLight.position.set(60, 140, 80);
+        hemiLight.color.setHex(0xffffff);
+        hemiLight.groundColor.setHex(0x8a7d65);
+        hemiLight.intensity = 0.75;
+        ambientLight.intensity = 0.38;
+        renderer.domElement.style.filter = "none";
+      } else if (mode === "ink") {
+        scene.background = new THREE.Color(0xf0e6ce);
+        scene.fog = new THREE.FogExp2(0xf0e6ce, 0.0022);
+        sunLight.color.setHex(0xf5e8cc);
+        sunLight.intensity = 1.1;
+        sunLight.position.set(80, 120, 60);
+        hemiLight.intensity = 0.8;
+        ambientLight.intensity = 0.45;
+        renderer.domElement.style.filter = "sepia(0.58) contrast(1.06) saturate(0.65)";
+      }
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 7. 相机预设与平滑飞行
+     * ---------------------------------------------------------------------------- */
+    const CAMERA_PRESETS = {
+      birdseye:  { pos: [0, 118, 138],   target: [0, 0, 2] },
+      southgate: { pos: [26, 36, 108],   target: [12, 4, 48] },
+      yamen:     { pos: [18, 42, 34],    target: [14, 3, -8] },
+      temple:    { pos: [-18, 42, 72],   target: [-16, 3, 24] },
+      jinshan:   { pos: [-6, 48, -98],   target: [0, 6, -42] },
+      drill:     { pos: [124, 44, 16],   target: [80, 2, -22] },
+      topdown:   { pos: [0, 195, 16],    target: [0, 0, 0] }
+    };
+
+    function flyTo(posArr, targetArr, duration = 1.1) {
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...posArr),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...targetArr),
+        elapsed: 0,
+        duration
+      };
+    }
+
+    function selectLandmark(id) {
+      const data = LANDMARKS_DATA.find(d => d.id === id);
+      if (!data) return;
+
+      activeLabelId = id;
+      labelItems.forEach(item => item.el.classList.toggle("active", item.id === id));
+
+      // 飞行至该地标最佳观察位
+      const destPos = [
+        data.pos[0] + data.camOff[0],
+        data.pos[1] + data.camOff[1],
+        data.pos[2] + data.camOff[2]
+      ];
+      flyTo(destPos, [data.pos[0], 3, data.pos[2]], 1.0);
+
+      // 填充并展示史料卡片
+      document.getElementById("ic-title").textContent = data.name;
+      document.getElementById("ic-tags").innerHTML =
+        `<span class="ic-tag">${data.catName}</span><span class="ic-tag">1901 清光绪二十七年</span>`;
+      document.getElementById("ic-desc").textContent = data.desc;
+      document.getElementById("ic-arch").innerHTML = `<b>建筑形制：</b>${data.arch}`;
+      document.getElementById("info-card").style.display = "block";
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 8. 3D 悬浮标注投影更新
+     * ---------------------------------------------------------------------------- */
+    const tempV = new THREE.Vector3();
+    function updateLabels() {
+      const w = window.innerWidth, h = window.innerHeight;
+      labelItems.forEach(item => {
+        const catMatch = (activeCategory === "all" || item.cat === activeCategory);
+        if (!showLabels || !catMatch) {
+          item.el.style.display = "none";
+          return;
+        }
+        tempV.copy(item.worldPos).project(camera);
+        if (tempV.z > 1) {
+          item.el.style.display = "none";
+          return;
+        }
+        const sx = (tempV.x * 0.5 + 0.5) * w;
+        const sy = (-tempV.y * 0.5 + 0.5) * h;
+        const dist = camera.position.distanceTo(item.worldPos);
+        item.el.style.display = "block";
+        item.el.style.left = `${sx}px`;
+        item.el.style.top = `${sy}px`;
+        item.el.style.opacity = dist > 260 ? "0.65" : "1";
+      });
+    }
+
+    /* ----------------------------------------------------------------------------
+     * 9. 主初始化与渲染循环
+     * ---------------------------------------------------------------------------- */
+    function init() {
+      const container = document.getElementById("canvas-container");
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 900);
+      camera.position.set(0, 118, 138);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI / 2 - 0.04; // 防止穿地
+      controls.minDistance = 18;
+      controls.maxDistance = 300;
+      controls.target.set(0, 0, 2);
+
+      // 灯光
+      sunLight = new THREE.DirectionalLight(0xffe1b8, 1.35);
+      sunLight.position.set(110, 85, 70);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.left = -130;
+      sunLight.shadow.camera.right = 130;
+      sunLight.shadow.camera.top = 130;
+      sunLight.shadow.camera.bottom = -130;
+      sunLight.shadow.camera.near = 10;
+      sunLight.shadow.camera.far = 360;
+      scene.add(sunLight);
+
+      hemiLight = new THREE.HemisphereLight(0xfff4e0, 0x7c7058, 0.65);
+      scene.add(hemiLight);
+
+      ambientLight = new THREE.AmbientLight(0xffffff, 0.32);
+      scene.add(ambientLight);
+
+      // 构建场景
+      initMaterials();
+      buildTerrainAndRiver();
+      buildCityWalls();
+      buildLandmarks();
+      buildCivilianFabric();
+      applyLightingMode("morning");
+
+      bindEvents();
+
+      // 淡出加载页
+      setTimeout(() => {
+        document.getElementById("loader").classList.add("fade-out");
+      }, 350);
+
+      animate();
+    }
+
+    function bindEvents() {
+      // 窗口自适应
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // 点击 3D 模型拾取地标
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let downX = 0, downY = 0;
+
+      renderer.domElement.addEventListener("pointerdown", e => {
+        downX = e.clientX; downY = e.clientY;
+        camAnim = null; // 手动操作打断飞行动画
+      });
+
+      renderer.domElement.addEventListener("pointerup", e => {
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length && hits[0].object.userData.landmarkId) {
+          selectLandmark(hits[0].object.userData.landmarkId);
+        }
+      });
+
+      // HUD 折叠
+      document.getElementById("hud-header").addEventListener("click", () => {
+        const body = document.getElementById("hud-body");
+        body.classList.toggle("collapsed");
+        document.getElementById("hud-toggle-text").textContent =
+          body.classList.contains("collapsed") ? "▸ 展开" : "▾ 收起";
+      });
+
+      // 光影模式按钮
+      document.querySelectorAll("[data-light]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-light]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyLightingMode(btn.dataset.light);
+        });
+      });
+
+      // 分类筛选按钮
+      document.querySelectorAll("[data-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-cat]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCategory = btn.dataset.cat;
+        });
+      });
+
+      // 复选框开关
+      document.getElementById("chk-labels").addEventListener("change", e => {
+        showLabels = e.target.checked;
+      });
+      document.getElementById("chk-houses").addEventListener("change", e => {
+        if (civilianGroup) civilianGroup.visible = e.target.checked;
+      });
+      document.getElementById("chk-orbit").addEventListener("change", e => {
+        autoOrbit = e.target.checked;
+        controls.autoRotate = autoOrbit;
+        controls.autoRotateSpeed = 0.85;
+      });
+
+      // 视角预设栏
+      document.querySelectorAll(".cam-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cam-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = CAMERA_PRESETS[btn.dataset.cam];
+          if (p) flyTo(p.pos, p.target, 1.15);
+        });
+      });
+
+      // 关闭史料卡
+      document.getElementById("ic-close").addEventListener("click", () => {
+        document.getElementById("info-card").style.display = "none";
+        activeLabelId = null;
+        labelItems.forEach(item => item.el.classList.remove("active"));
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      // 相机平滑飞行插值
+      if (camAnim) {
+        camAnim.elapsed += dt;
+        const p = Math.min(1, camAnim.elapsed / camAnim.duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (p >= 1) camAnim = null;
+      }
+
+      controls.update();
+
+      // 梅江水波微动
+      if (waterMesh) {
+        waterMesh.position.y = -0.15 + Math.sin(t * 1.4) * 0.08;
+      }
+
+      // 较场清军旗帜微风飘动
+      flags.forEach((flag, idx) => {
+        flag.rotation.y = Math.sin(t * 3.2 + idx) * 0.22;
+      });
+
+      // 梅江木船缓缓行进
+      boats.forEach(b => {
+        b.position.x += b.userData.speed * b.userData.dir * dt;
+        if (b.position.x > 140) b.position.x = -140;
+        if (b.position.x < -140) b.position.x = 140;
+      });
+
+      // 指北针随相机偏航角旋转
+      const azim = controls.getAzimuthalAngle();
+      const needle = document.getElementById("compass-needle");
+      if (needle) needle.style.transform = `rotate(${azim}rad)`;
+
+      updateLabels();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

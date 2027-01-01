@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1901 嘉应州城防图 · 局部地图与三维沙盘展示</title>
+<style>
+  :root {
+    --bg: #efe7d2;
+    --paper: #f8f2e3;
+    --ink: #2c261e;
+    --muted: #6e6353;
+    --red: #a33227;
+    --gold: #b98a35;
+    --line: rgba(120, 92, 52, 0.22);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; line-height: 1.65; }
+  a { color: inherit; }
+  .topbar { position: sticky; top: 0; z-index: 50; background: rgba(239, 231, 210, 0.93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; display: flex; align-items: center; gap: 10px; }
+  .brand .seal { background: var(--red); color: #fff8e8; font-size: 12px; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.12em; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 13px; border-radius: 6px; font-size: 13px; text-decoration: none; cursor: pointer; border: 1px solid rgba(163, 50, 39, 0.32); background: var(--paper); color: var(--ink); font-family: inherit; transition: all .16s ease; }
+  .btn:hover { border-color: var(--red); color: var(--red); background: #fffaf0; }
+  .btn.primary { background: var(--red); color: #fff8eb; border-color: var(--red); }
+  .btn.primary:hover { background: #8d281e; color: #fff; }
+  .btn.dark { background: #2c2822; color: #f5ecd8; border-color: #2c2822; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+  .hero { padding: 8px 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 34px; }
+  .hero h1 { font-size: clamp(22px, 3vw, 32px); margin: 0 0 10px; letter-spacing: 0.04em; font-weight: 700; }
+  .hero p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 900px; }
+  .sec-title { display: flex; align-items: baseline; gap: 12px; margin: 40px 0 16px; flex-wrap: wrap; }
+  .sec-title h2 { margin: 0; font-size: 21px; letter-spacing: 0.05em; }
+  .sec-title .num { color: var(--red); font-weight: 700; font-size: 14px; font-family: monospace; }
+  .sec-title .desc { color: var(--muted); font-size: 13px; }
+  .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 24px rgba(85, 62, 28, 0.07); display: flex; flex-direction: column; }
+  .card-img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; background: #ddd0b3; cursor: zoom-in; }
+  .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .card-body h3 { margin: 0; font-size: 17px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tag { font-size: 11px; font-weight: 400; padding: 2px 7px; border-radius: 4px; background: rgba(163,50,39,0.1); color: var(--red); white-space: nowrap; }
+  .card-body p { margin: 0; font-size: 13px; color: var(--muted); }
+  .card-actions { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .inline-frame-box { display: none; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #222; position: relative; }
+  .inline-frame-box.open { display: block; }
+  .inline-frame-box iframe { width: 100%; height: min(74vh, 680px); border: 0; display: block; }
+  .inline-frame-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #2a251e; color: #efe4cc; font-size: 12px; }
+  .inline-frame-bar button { background: rgba(255,255,255,0.1); color: #f5ecd8; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 3px 9px; cursor: pointer; font-family: inherit; }
+  .full-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .local-item { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 24px; box-shadow: 0 6px 24px rgba(85, 62, 28, 0.06); }
+  .local-hdr { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .local-hdr h3 { margin: 0; font-size: 18px; }
+  .local-hdr .cam { font-size: 12px; color: var(--red); }
+  .local-item > p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .subfig { background: #f3ebd8; border: 1px solid rgba(120,92,52,0.16); border-radius: 8px; overflow: hidden; }
+  .subfig img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #f4ecd9; display: block; cursor: zoom-in; }
+  .subfig figcaption { padding: 7px 12px; font-size: 12px; color: #5b5142; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.35); }
+  .subfig figcaption a { color: var(--red); text-decoration: none; font-size: 11.5px; }
+  .note-box { margin-top: 30px; padding: 15px 18px; border-left: 3px solid var(--red); background: rgba(255,255,255,0.38); border-radius: 0 8px 8px 0; font-size: 12.5px; color: var(--muted); }
+  .note-box strong { color: var(--ink); }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }
+
+  /* Lightbox */
+  #lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(20, 17, 13, 0.92); display: none; flex-direction: column; }
+  #lightbox.open { display: flex; }
+  .lb-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; color: #f2ead8; gap: 10px; flex-wrap: wrap; }
+  .lb-title { font-size: 14px; }
+  .lb-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lb-tools button, .lb-tools a { background: rgba(255,255,255,0.1); color: #f5ecd8; border: 1px solid rgba(255,255,255,0.24); border-radius: 5px; padding: 4px 10px; font-size: 12px; cursor: pointer; text-decoration: none; font-family: inherit; }
+  .lb-body { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px 18px; }
+  .lb-body img { max-width: 100%; max-height: 80vh; object-fit: contain; background: #f5ecd8; border-radius: 4px; transition: none; }
+  .lb-body img.zoom-native { max-width: none; max-height: none; width: 2000px; height: auto; }
+  .lb-bottom { text-align: center; padding: 8px 16px 14px; color: rgba(242,234,216,0.72); font-size: 12px; }
+
+  @media (max-width: 860px) {
+    .cards-2, .full-grid, .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="seal">嘉應城防</span>1901 光绪嘉应州城池图 · 局部地图与三维复现</div>
+    <div class="nav-links">
+      <a class="btn" href="../">← 古图 3D 纸模沙盘</a>
+      <a class="btn" href="../../city-history/">千年变迁主站 ↗</a>
+      <a class="btn primary" href="#sandbox">三维沙盘入口</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>嘉应州城防图：局部地图与两个版本的三维沙盘</h1>
+    <p>以光绪《嘉应州志》卷一《城池图》与城防空间布局为底本的局部地图展示。下设 4 个核心片区「舆图线刻局部 ↔ 鸟瞰复原局部」对照图版，以及两个版本的在线可交互三维城防沙盘（Three.js 已本地化内置，页面打开即可旋转、缩放、切换机位）。</p>
+  </div>
+
+  <!-- Section 1: 3D Sandbox versions -->
+  <div class="sec-title" id="sandbox">
+    <span class="num">01</span><h2>两个版本的三维城防沙盘</h2>
+    <span class="desc">可直接新标签全屏把玩，也可在本页内嵌预览（关闭预览即释放显存）</span>
+  </div>
+  <div class="cards-2">
+    <div class="card">
+      <img class="card-img" src="assets/preview_v2.jpg" data-full="assets/preview_v2.jpg" data-title="v2 博物微缩沙盘版预览图" alt="博物微缩沙盘三维复现 v2 预览">
+      <div class="card-body">
+        <h3>v2 · 博物微缩沙盘三维复现 <span class="tag">古图 × 沙盘融合</span></h3>
+        <p>把城池线刻古图叠加在微缩山体沙盘上，支持<strong>古图/实景透明融合、左右卷帘、纯古地图/纯实景</strong>四种叠加模式；可拖太阳方位与高度、地形起伏、建筑透明度，带 16 处城门官署标注与「金山俯瞰全城」「南门凌风楼与梅江」「东门与教场」预设机位。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="jiayingzhou_1901_3d_fusion-v2.html" target="_blank" rel="noopener">新标签打开 v2 沙盘 ↗</a>
+          <button class="btn" type="button" onclick="toggleEmbed('frame-v2', 'jiayingzhou_1901_3d_fusion-v2.html', this)">在本页嵌入预览</button>
+        </div>
+        <div class="inline-frame-box" id="frame-v2">
+          <div class="inline-frame-bar"><span>v2 博物微缩沙盘 · 左键旋转 / 右键平移 / 滚轮缩放</span><button type="button" onclick="closeEmbed('frame-v2')">关闭预览释放资源</button></div>
+          <div class="holder"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="assets/preview_v1.jpg" data-full="assets/preview_v1.jpg" data-title="v1 三维城池模型版预览图" alt="嘉应州城池图三维城防复现预览">
+      <div class="card-body">
+        <h3>v1 · 嘉应州城池图三维城防复现 <span class="tag">实体建筑模型</span></h3>
+        <p>依《城池图》空间布局建模的青砖灰瓦城防模型，包含城墙垛口、城门楼（夺锦楼、镇汉楼等）、州署、学宫文庙、城隍庙与培风书院、城守署等成组建筑；支持<strong>光影时辰切换</strong>（清光绪晨曦/午后晴日/古卷墨韵）、地标分类筛选与「南门与梅江」「文庙与学宫」「北城金山」「东郊教场」专题机位。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="1901_3d.html" target="_blank" rel="noopener">新标签打开 v1 沙盘 ↗</a>
+          <button class="btn" type="button" onclick="toggleEmbed('frame-v1', '1901_3d.html', this)">在本页嵌入预览</button>
+        </div>
+        <div class="inline-frame-box" id="frame-v1">
+          <div class="inline-frame-bar"><span>v1 三维城池模型 · 左键旋转 / 右键平移 / 滚轮缩放</span><button type="button" onclick="closeEmbed('frame-v1')">关闭预览释放资源</button></div>
+          <div class="holder"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Full plates -->
+  <div class="sec-title">
+    <span class="num">02</span><h2>城防图版全览</h2>
+    <span class="desc">点击图版放大查看细节，也可下载 2688×1512 高清原图</span>
+  </div>
+  <div class="full-grid">
+    <div class="card">
+      <img class="card-img" src="assets/lineart_full.webp" data-full="assets/lineart_full.webp" data-title="嘉应州城池线刻舆图版（AI 辅助重绘）" alt="嘉应州城池线刻城防图版">
+      <div class="card-body">
+        <h3>图版 A · 嘉应州城池线刻舆图 <span class="tag">舆图风格</span></h3>
+        <p>书口篆书「嘉應州圖」，绘城墙垛口、四门、州署、学政署、文庙、城隍庙、培风书院、游击署及城外坛庙、教场等建筑位置。</p>
+        <div class="card-actions">
+          <button class="btn" type="button" onclick="openLB('assets/lineart_full.webp', '图版 A · 嘉应州城池线刻舆图')">放大查看图版</button>
+          <a class="btn" href="assets/jiaying_chengfang_lineart_original.jpg" download>下载高清原图 JPEG</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <img class="card-img" src="assets/aerial_full.webp" data-full="assets/aerial_full.webp" data-title="嘉应州城防鸟瞰视觉复原全景（AI 辅助效果图）" alt="嘉应州城防鸟瞰复原全景">
+      <div class="card-body">
+        <h3>图版 B · 城防鸟瞰视觉复原全景 <span class="tag">空间意象</span></h3>
+        <p>呈现四面城墙与角楼、城内中轴街巷与红墙泮池建筑群、北山登高阁、南面临江码头舟船与东门外教场营盘的空间关系。</p>
+        <div class="card-actions">
+          <button class="btn" type="button" onclick="openLB('assets/aerial_full.webp', '图版 B · 嘉应州城防鸟瞰视觉复原全景')">放大查看图版</button>
+          <a class="btn" href="assets/jiaying_chengfang_aerial_original.jpg" download>下载高清原图 JPEG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Local map comparisons -->
+  <div class="sec-title">
+    <span class="num">03</span><h2>城防图局部地图对照展示</h2>
+    <span class="desc">4 个典型片区：左为线刻舆图局部，右为鸟瞰视觉复原局部；点击任意局部可放大细看</span>
+  </div>
+
+  <div class="local-item">
+    <div class="local-hdr">
+      <h3>局部一 · 州署与培风书院片区（城中偏东北）</h3>
+      <span class="cam">3D 对应机位：v1「州署中轴」 · v2「45° 沙盘俯视」标签「嘉应州署 / 城隍庙·培风书院」</span>
+    </div>
+    <p>线刻图可见嘉应州署居中、左侧游击署与右侧城隍庙—培风书院—节孝祠并列；鸟瞰图对应城中偏右的衙署旗杆与成片院落。州署、培风书院一带与前端纸模子站 1750 年培风定名、1733 年升直隶州等沿革事件直接相关。</p>
+    <div class="compare-grid">
+      <figure class="subfig">
+        <img src="assets/local_zongshu_peifeng_line.webp" data-full="assets/local_zongshu_peifeng_line.webp" data-title="局部一 · 州署与培风书院片区（线刻舆图局部）" alt="州署与培风书院线刻局部">
+        <figcaption><span>线刻舆图局部</span><a href="assets/local_zongshu_peifeng_line.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+      <figure class="subfig">
+        <img src="assets/local_zongshu_peifeng_air.webp" data-full="assets/local_zongshu_peifeng_air.webp" data-title="局部一 · 州署与培风书院片区（鸟瞰视觉复原局部）" alt="州署与培风书院鸟瞰局部">
+        <figcaption><span>鸟瞰视觉复原局部</span><a href="assets/local_zongshu_peifeng_air.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="local-item">
+    <div class="local-hdr">
+      <h3>局部二 · 文庙与西南城厢片区（城西南）</h3>
+      <span class="cam">3D 对应机位：v1「文庙与学宫」 · v2 标注「文庙（学宫） / 学院署（考棚）」</span>
+    </div>
+    <p>线刻图含文庙、学政署（学院署）、教谕署、训导署与城西外的大觉寺、观音殿；鸟瞰图对应城内左下方红墙泮池建筑群与沿城墙展开的街巷。</p>
+    <div class="compare-grid">
+      <figure class="subfig">
+        <img src="assets/local_wenmiao_xinan_line.webp" data-full="assets/local_wenmiao_xinan_line.webp" data-title="局部二 · 文庙与西南城厢片区（线刻舆图局部）" alt="文庙与西南城厢线刻局部">
+        <figcaption><span>线刻舆图局部</span><a href="assets/local_wenmiao_xinan_line.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+      <figure class="subfig">
+        <img src="assets/local_wenmiao_xinan_air.webp" data-full="assets/local_wenmiao_xinan_air.webp" data-title="局部二 · 文庙与西南城厢片区（鸟瞰视觉复原局部）" alt="文庙与西南城厢鸟瞰局部">
+        <figcaption><span>鸟瞰视觉复原局部</span><a href="assets/local_wenmiao_xinan_air.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="local-item">
+    <div class="local-hdr">
+      <h3>局部三 · 南城门与滨江码头片区（城南临梅江）</h3>
+      <span class="cam">3D 对应机位：v1「南门与梅江」 · v2「南门凌风楼与梅江」预设机位</span>
+    </div>
+    <p>线刻图下沿为南城墙与城门、城外大榕关与江边阁宇（观澜阁一带）；鸟瞰图对应南城门楼、临江台阶码头与停泊舟船，直观展示「城池南门—江岸码头—梅江航道」的衔接关系。</p>
+    <div class="compare-grid">
+      <figure class="subfig">
+        <img src="assets/local_nanmen_matou_line.webp" data-full="assets/local_nanmen_matou_line.webp" data-title="局部三 · 南城门与滨江码头片区（线刻舆图局部）" alt="南城门与滨江码头线刻局部">
+        <figcaption><span>线刻舆图局部</span><a href="assets/local_nanmen_matou_line.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+      <figure class="subfig">
+        <img src="assets/local_nanmen_matou_air.webp" data-full="assets/local_nanmen_matou_air.webp" data-title="局部三 · 南城门与滨江码头片区（鸟瞰视觉复原局部）" alt="南城门与滨江码头鸟瞰局部">
+        <figcaption><span>鸟瞰视觉复原局部</span><a href="assets/local_nanmen_matou_air.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="local-item">
+    <div class="local-hdr">
+      <h3>局部四 · 东城墙与城外教场片区（城东关厢）</h3>
+      <span class="cam">3D 对应机位：v1「东郊教场」 · v2「东门与教场」预设机位</span>
+    </div>
+    <p>线刻图可见东城墙门楼、城外关帝庙、教场与演武旗台；鸟瞰图对应东段城墙敌台、东门瓮城及城外教场帐篷与旗阵营地。</p>
+    <div class="compare-grid">
+      <figure class="subfig">
+        <img src="assets/local_dongcheng_jiaochang_line.webp" data-full="assets/local_dongcheng_jiaochang_line.webp" data-title="局部四 · 东城墙与城外教场片区（线刻舆图局部）" alt="东城墙与教场线刻局部">
+        <figcaption><span>线刻舆图局部</span><a href="assets/local_dongcheng_jiaochang_line.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+      <figure class="subfig">
+        <img src="assets/local_dongcheng_jiaochang_air.webp" data-full="assets/local_dongcheng_jiaochang_air.webp" data-title="局部四 · 东城墙与城外教场片区（鸟瞰视觉复原局部）" alt="东城墙与教场鸟瞰局部">
+        <figcaption><span>鸟瞰视觉复原局部</span><a href="assets/local_dongcheng_jiaochang_air.webp" target="_blank">单独打开原图 ↗</a></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <strong>图版口径说明（如实交代）：</strong>上方两张图版及 8 张局部图均为作者使用 <strong>AI 辅助生成/重绘</strong>的展示图版（线刻图仿志书《城池图》版式，鸟瞰图为视觉复原效果图）。线刻版中部分榜题文字存在 AI 仿写变形或别字，<strong>不能替代光绪《嘉应州志》原刻影印件作文字考据</strong>；建筑位置与形制以志书原图和上方两个三维城防模型的标注为准。两个三维沙盘页面的 Three.js 库已内置到本站本地目录（`./vendor/`），不依赖外部 CDN。
+  </div>
+
+  <footer>梅州历史变迁与客家遗产数字化专题 · 嘉应州城防图局部展示 ｜ 返回 <a href="../">古图 3D 纸模沙盘</a></footer>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-top">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-tools">
+      <button type="button" onclick="stepLB(-1)">← 上一张</button>
+      <button type="button" onclick="stepLB(1)">下一张 →</button>
+      <button type="button" id="lbZoomBtn" onclick="toggleZoom()">100% 原尺寸细看</button>
+      <a id="lbDownload" href="#" download>下载此图</a>
+      <button type="button" onclick="closeLB()">关闭 Esc</button>
+    </div>
+  </div>
+  <div class="lb-body" id="lbBody"><img id="lbImg" alt=""></div>
+  <div class="lb-bottom">← / → 键切换相邻图版 · 开启「100% 原尺寸细看」后可拖动滚动查看小字细节 · Esc 关闭</div>
+</div>
+
+<script>
+  const lbItems = [...document.querySelectorAll('img[data-full]')].map(img => ({ src: img.dataset.full, title: img.dataset.title || img.alt }));
+  let lbIdx = 0;
+  function openLB(src, title) {
+    const i = lbItems.findIndex(x => x.src === src);
+    lbIdx = i >= 0 ? i : 0;
+    renderLB();
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function renderLB() {
+    const it = lbItems[lbIdx];
+    const im = document.getElementById('lbImg');
+    im.src = it.src;
+    im.classList.remove('zoom-native');
+    document.getElementById('lbZoomBtn').textContent = '100% 原尺寸细看';
+    document.getElementById('lbTitle').textContent = `${it.title}  (${lbIdx + 1} / ${lbItems.length})`;
+    document.getElementById('lbDownload').href = it.src;
+    document.getElementById('lbBody').scrollTo(0, 0);
+  }
+  function closeLB() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function stepLB(d) { lbIdx = (lbIdx + d + lbItems.length) % lbItems.length; renderLB(); }
+  function toggleZoom() {
+    const im = document.getElementById('lbImg');
+    const on = im.classList.toggle('zoom-native');
+    document.getElementById('lbZoomBtn').textContent = on ? '适应窗口显示' : '100% 原尺寸细看';
+  }
+  document.querySelectorAll('img[data-full]').forEach(img => {
+    img.addEventListener('click', () => openLB(img.dataset.full, img.dataset.title || img.alt));
+  });
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target.id === 'lbBody' || e.target.id === 'lightbox') closeLB();
+  });
+  window.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); closeLB(); }
+    if (e.key === 'ArrowLeft') stepLB(-1);
+    if (e.key === 'ArrowRight') stepLB(1);
+  }, true);
+
+  function toggleEmbed(boxId, url, btn) {
+    const box = document.getElementById(boxId);
+    if (box.classList.contains('open')) {
+      closeEmbed(boxId);
+      return;
+    }
+    box.querySelector('.holder').innerHTML = `<iframe src="${url}" title="${url}" loading="lazy"></iframe>`;
+    box.classList.add('open');
+    btn.textContent = '收起本页预览';
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function closeEmbed(boxId) {
+    const box = document.getElementById(boxId);
+    box.classList.remove('open');
+    box.querySelector('.holder').innerHTML = '';
+    const card = box.closest('.card');
+    const btn = card ? card.querySelector('button[onclick*="toggleEmbed"]') : null;
+    if (btn) btn.textContent = '在本页嵌入预览';
+  }
+</script>
+</body>
+</html>
