@@ -292,6 +292,11 @@
   .poi-cluster-zoombtn:hover { background: rgba(229,179,102,0.28); }
 
 
+  .poi-cf-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 4px 9px;
+    border-radius: 5px; font-size: 11px; text-decoration: none; background: rgba(163, 50, 39, 0.16);
+    border: 1px solid rgba(229, 179, 102, 0.48); color: #F6D79C; line-height: 1.35; }
+  .poi-cf-link:hover { background: rgba(163, 50, 39, 0.32); border-color: #E5B366; color: #FFE8B8; }
+
 </style>
 </head>
 <body>
@@ -1983,7 +1988,15 @@ async function init() {
 
   function renderPoiMedia(it) {
     const imgs = (it && it.imgs) || [];
-    if (!it || !imgs.length) { pmWrapEl.style.display = 'none'; pmWrapEl.innerHTML = ''; return; }
+    const cfInfo = (it && it.cfLink) || null;
+    const cfHtml = cfInfo
+      ? `<div><a class="poi-cf-link" href="chengfang/#region=${encodeURIComponent(cfInfo.r)}&amp;img=line" target="_blank" rel="noopener" title="打开城防图总页对应片区，并直接放大该片区局部对照图">🏯 查看城防图局部对照：${poiEsc(cfInfo.label)} ↗</a></div>`
+      : '';
+    if (!it || !imgs.length) {
+      if (cfHtml) { pmWrapEl.style.display = ''; pmWrapEl.innerHTML = cfHtml; }
+      else { pmWrapEl.style.display = 'none'; pmWrapEl.innerHTML = ''; }
+      return;
+    }
     let idx = Number.isInteger(it._imgIdx) ? it._imgIdx : 0;
     if (idx >= imgs.length) idx = 0;
     it._imgIdx = idx;
@@ -1995,7 +2008,7 @@ async function init() {
     pmWrapEl.innerHTML =
       `<div class="poi-media-imgbox" title="点击放大查看高清图"><img class="${cur.type==='scan'?'is-scan':''}" src="${poiEsc(cur.src)}" loading="lazy" alt="${poiEsc(cur.label)}"><span class="poi-media-zoom">点击放大 🔍</span></div>` +
       tabsHtml +
-      `<div class="poi-media-cap">${poiEsc(cur.note || cur.label)}${linkHtml}</div>`;
+      `<div class="poi-media-cap">${poiEsc(cur.note || cur.label)}${linkHtml}</div>` + cfHtml;
     const imgEl = pmWrapEl.querySelector('img');
     imgEl.onerror = () => { pmWrapEl.style.display = 'none'; };
     pmWrapEl.querySelector('.poi-media-imgbox').onclick = () => {
@@ -2306,6 +2319,17 @@ async function init() {
       it.hasPhoto = arr.some(x => x.type === 'photo');
     }
     renderPoiList(false, true);
+    const sel = catalogItems.find(c => c.id === poiState.selectedId);
+    if (sel) renderPoiDetail(sel);
+  });
+
+  if (!window.__poiCfMapPromise) {
+    window.__poiCfMapPromise = fetch('poi_cf_links.json').then(r => r.json()).catch(() => ({}));
+  }
+  window.__poiCfMapPromise.then(cfMap => {
+    for (const it of catalogItems) {
+      it.cfLink = cfMap[`${it.name}|${it.yearNum}`] || null;
+    }
     const sel = catalogItems.find(c => c.id === poiState.selectedId);
     if (sel) renderPoiDetail(sel);
   });
@@ -2877,6 +2901,29 @@ async function init() {
     await openHome(false);
   } else {
     await openPlace(initialPlaceId || defaultId, false, 0);
+  }
+
+  // Deep link from ChengFang gallery: ?place=meicheng-1935&poiKw=<event keyword>
+  if (!window.__poiKwDeepLinkDone) {
+    const kw = new URLSearchParams(window.location.search).get('poiKw');
+    if (kw) {
+      window.__poiKwDeepLinkDone = true;
+      setTimeout(() => {
+        try {
+          const drawer = document.getElementById('poiDrawer');
+          if (drawer && !drawer.classList.contains('show')) document.getElementById('poiDrawerBtn')?.click();
+          const inp = document.getElementById('poiSearch');
+          if (inp) {
+            inp.value = kw;
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          setTimeout(() => {
+            const first = document.querySelector('#poiList .poi-item');
+            if (first) first.click();
+          }, 1100);
+        } catch (err) { console.warn('poiKw deep-link failed', err); }
+      }, 1200);
+    }
   }
 }
 init().catch(console.error);
