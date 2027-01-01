@@ -82,7 +82,28 @@
   .poi-links-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: -4px 0 14px; padding: 9px 12px; background: rgba(163,50,39,0.05); border-radius: 7px; font-size: 12.5px; }
   .poi-links-row .lbl { color: var(--red); font-weight: 700; margin-right: 2px; }
   .poi-links-row a { display: inline-flex; align-items: center; padding: 3px 9px; background: var(--paper); border: 1px solid rgba(163,50,39,0.3); border-radius: 5px; color: var(--ink); text-decoration: none; font-size: 12px; }
-  .poi-links-row a:hover { border-color: var(--red); color: var(--red); background: #fffaf0; }
+  .poi-links-row a:hover { border-color: var(--red); color: var(--red); background: #fffaf0; }  /* Xuegong comparison section */
+  #xuegong { scroll-margin-top: 78px; }
+  .xg-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .xg-toolbar button { padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(163,50,39,0.35); background: var(--card); color: var(--ink); font-size: 13px; cursor: pointer; font-family: inherit; }
+  .xg-toolbar button.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .xg-toolbar .tip { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .xg-card img { background: #efe6cf; }
+  .xg-table-wrap { margin-top: 18px; overflow-x: auto; background: var(--card); border: 1px solid rgba(120,95,60,0.18); border-radius: 10px; }
+  .xg-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; min-width: 720px; }
+  .xg-table th { background: rgba(163,50,39,0.09); color: var(--red); font-weight: 700; text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(120,95,60,0.2); }
+  .xg-table td { padding: 8px 12px; border-bottom: 1px solid rgba(120,95,60,0.1); vertical-align: top; }
+  .xg-table tr:last-child td { border-bottom: none; }
+  .xg-table td:first-child { font-weight: 700; white-space: nowrap; color: var(--ink); }
+  .xg-note { margin-top: 14px; }
+  #xgWipeBox { display: none; position: relative; width: 100%; aspect-ratio: 2.05 / 1; max-height: 68vh; border-radius: 10px; overflow: hidden; background: #2b251d; border: 1px solid rgba(120,95,60,0.25); touch-action: none; cursor: ew-resize; --pos: 50%; user-select: none; }
+  #xgWipeBox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
+  #xgWipeBox .wipe-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  #xgWipeBox .wipe-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: #d43f30; box-shadow: 0 0 8px rgba(0,0,0,0.45); pointer-events: none; }
+  #xgWipeBox .wipe-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 40px; height: 40px; border-radius: 50%; background: #a33227; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+  #xgWipeBox .wipe-tag { position: absolute; top: 10px; padding: 4px 10px; border-radius: 5px; font-size: 12px; background: rgba(40,30,20,0.72); color: #fff5df; pointer-events: none; }
+  .wipe-tag.l { left: 12px; } .wipe-tag.r { right: 12px; }
+  @media (max-width: 860px) { #xgWipeBox { aspect-ratio: 1.5 / 1; } .xg-toolbar .tip { margin-left: 0; width: 100%; } }
 </style>
 </head>
 <body>
@@ -92,6 +113,7 @@
     <div class="nav-links">
       <a class="btn" href="../">← 古图 3D 纸模沙盘</a>
       <a class="btn" href="../../city-history/">千年变迁主站 ↗</a>
+      <a class="btn" href="#xuegong">学宫图对比</a>
       <a class="btn primary" href="#sandbox">三维沙盘入口</a>
     </div>
   </div>
@@ -172,9 +194,86 @@
     </div>
   </div>
 
-  <!-- Section 3: Local map comparisons -->
+  <!-- Section 3: Xuegong plate comparison -->
+  <div class="sec-title" id="xuegong">
+    <span class="num">03</span><h2>《学宫图》专页对照：志书原刻书影 × 鸟瞰视觉复原</h2>
+    <span class="desc">左页文庙、右页儒学并列呈现「左庙右学」格局；支持并排对照、卷帘拖动与原尺寸放大逐字核对</span>
+  </div>
+
+  <div class="xg-toolbar">
+    <button type="button" id="xgBtnSide" class="active" onclick="setXgMode('side')">并排对照</button>
+    <button type="button" id="xgBtnWipe" onclick="setXgMode('wipe')">卷帘拖动对照</button>
+    <span class="tip">点击卡片图版可放大，开启「100% 原尺寸细看」后拖动查看榜题小字</span>
+  </div>
+
+  <div class="compare-grid xg-compare-grid" id="xgSideGrid">
+    <div class="card xg-card">
+      <img class="card-img" src="assets/xuegong_line.webp" data-full="assets/xuegong_line.webp" data-title="《嘉应州志》学宫图 · 线刻原刻跨页书影" alt="嘉应州志学宫图线刻原刻跨页书影">
+      <div class="card-body">
+        <h3>图版 A · 《嘉应州志》学宫图（线刻原刻书影） <span class="tag">原刻影印</span></h3>
+        <p>志书原刻跨页图版（1809×823，非 AI 重绘），右页书口篆书题名「學宮圖」。<strong>左半幅（西）为文庙祭祀轴线</strong>：由外而内依次为棂星门、半月形泮池石桥、头门、戟门、东西庑、甬道、大成殿，北端收束于崇圣祠，外侧附训导署；<strong>右半幅（东）为儒学教学轴线</strong>：自南向北为魁星楼（门楼）、月台、明伦堂、文昌殿，东侧附教谕署，版框外注「学地界」。</p>
+        <div class="card-actions">
+          <button class="btn" type="button" onclick="openLB('assets/xuegong_line.webp', '图版 A · 《嘉应州志》学宫图（线刻原刻书影）')">放大原图逐字核对</button>
+          <a class="btn" href="assets/xuegong_line_original.png" download>下载原图 PNG</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card xg-card">
+      <img class="card-img" src="assets/xuegong_air_card.webp" data-full="assets/xuegong_air.webp" data-title="嘉应州学宫鸟瞰视觉复原（AI 辅助效果图）" alt="嘉应州学宫鸟瞰视觉复原效果图">
+      <div class="card-body">
+        <h3>图版 B · 嘉应州学宫鸟瞰视觉复原 <span class="tag">AI 效果图</span></h3>
+        <p>AI 辅助生成的鸟瞰空间意象图（原尺寸 2720×1530）。前景为棂星门石牌坊与泮池拱桥，左中轴线展开戟门、东西长廊与重檐大成殿院落，右前方立六角重檐魁星楼、右中院为明伦堂式厅堂，外围绘城墙、街巷民居与临河舟船。适合直观感受殿阁体量与院落空间氛围，具体建筑位置对应见下表。</p>
+        <div class="card-actions">
+          <button class="btn" type="button" onclick="openLB('assets/xuegong_air.webp', '图版 B · 嘉应州学宫鸟瞰视觉复原（AI 辅助效果图）')">放大高清复原图</button>
+          <a class="btn" href="assets/xuegong_air_original.jpg" download>下载原图 JPEG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="xgWipeBox" aria-label="学宫线刻与鸟瞰复原卷帘对照">
+    <img src="assets/xuegong_air.webp" alt="学宫鸟瞰复原（卷帘底图）">
+    <div class="wipe-top"><img src="assets/xuegong_line.webp" alt="学宫线刻书影（卷帘顶层）"></div>
+    <div class="wipe-tag l">左：志书《学宫图》线刻书影</div>
+    <div class="wipe-tag r">右：AI 鸟瞰视觉复原（底图）</div>
+    <div class="wipe-line"><div class="wipe-knob">⇆</div></div>
+  </div>
+
+  <div class="poi-links-row" style="margin-top:14px; margin-bottom:0;">
+    <span class="lbl">在纸模 3D 中定位学宫沿革：</span>
+    <a href="../?place=meicheng-1935&amp;poiKw=%E6%B7%B3%E7%A5%90%E5%85%83%E5%B9%B4%E8%BF%81%E5%BB%BA%E5%AD%A6%E5%AE%AB" target="_blank" rel="noopener">迁建学宫于今所 1241 ↗</a>
+    <a href="../?place=meicheng-1935&amp;poiKw=%E5%B7%A6%E5%BA%99%E5%8F%B3%E5%AD%A6" target="_blank" rel="noopener">左庙右学格局形成 1490 ↗</a>
+    <a href="../?place=meicheng-1935&amp;poiKw=%E9%9B%8D%E6%AD%A3%E5%8D%81%E4%B8%80%E5%B9%B4%E6%94%B9%E5%8E%BF%E5%AD%A6%E4%B8%BA%E5%B7%9E%E5%AD%A6" target="_blank" rel="noopener">改县学为州学 1733 ↗</a>
+    <a href="../?place=meicheng-1935&amp;poiKw=%E4%B9%BE%E9%9A%86%E5%8D%81%E5%B9%B4%E5%BB%BA%E6%A3%8B%E7%9B%98%E8%A1%97" target="_blank" rel="noopener">建棋盘街与奎文阁 1745 ↗</a>
+  </div>
+
+  <div class="xg-table-wrap">
+    <table class="xg-table">
+      <thead>
+        <tr><th style="width:110px;">核心节点</th><th style="width:30%;">志书线刻《学宫图》位置与榜题</th><th style="width:32%;">鸟瞰视觉复原对应位置（示意）</th><th>对照读图要点</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>棂星门 · 泮池</td><td>左半幅最南（下方）：外栏、棂星门与左右两座半月形泮池、跨池石桥</td><td>画面正前方：「棂星门」四柱石牌坊，其后为石栏半月池与拱桥</td><td>学宫入口的第一重礼制空间，两图序列一致</td></tr>
+        <tr><td>戟门</td><td>左半幅下部：泮池后横排门屋，正中榜「戟門」（两侧小门榜「頭門」）</td><td>石坊与泮池之后的第一层横排门殿</td><td>入门后由外泮池空间进入祭祀庭院</td></tr>
+        <tr><td>大成殿</td><td>左半幅中部偏上：高台月台之上的重檐大殿「大成殿」，前有甬道直通戟门</td><td>画面左中轴最高大的重檐主殿，前有月台、香炉与台阶</td><td>文庙祭祀核心建筑，居左轴（西轴）正中</td></tr>
+        <tr><td>崇圣祠</td><td>左半幅最北（顶端）：后殿「崇聖祠」，位于大成殿正后方</td><td>大成殿正后方高台上的殿阁一带（鸟瞰示意位置）</td><td>文庙最后进殿宇，用于祭祀先师祖先</td></tr>
+        <tr><td>东西庑</td><td>左半幅戟门与大成殿之间两侧纵向长廊（榜「東廡」「西廡」）</td><td>中轴庭院两侧两排对称长庑廊</td><td>烘托中央甬道与大成殿的纵深</td></tr>
+        <tr><td>魁星楼</td><td>右半幅最南（下方）门楼：榜「魁星樓」，楼下为门洞、上为重檐楼阁</td><td>画面右前侧醒目的六角重檐楼阁</td><td>儒学（明伦堂轴线）的南向入口标志性楼阁</td></tr>
+        <tr><td>明伦堂</td><td>右半幅中部：榜「月臺」后的大堂「明倫堂」，前设甬道</td><td>画面右侧院落正中的主体厅堂（开间宽大、前有庭院）</td><td>儒学生员讲学之所，构成「右学」主轴</td></tr>
+        <tr><td>文昌殿</td><td>右半幅最北（顶端）：明伦堂后方殿宇「文昌殿」</td><td>右侧厅堂后方的殿阁一带（鸟瞰示意位置）</td><td>右轴北端收束建筑，与左轴崇圣祠南北呼应</td></tr>
+        <tr><td>训导署 · 教谕署</td><td>左幅外侧「訓導署」（二门上有楼）、右幅外侧「教諭署」</td><td>周边附属院落（鸟瞰图未单独标出牌匾）</td><td>儒学教官官廨分列两侧，旁注「学地界」「空地树木」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note-box xg-note">
+    <strong>《学宫图》对照口径说明：</strong>本专节左侧线刻图为志书原刻跨页影印书影（带版框与书口「嘉應州志」字样，榜题可逐字核对），与页尾 1901《城池图》的 AI 重绘图版性质不同。它直观印证了方志中「左庙右学」的空间布局——左（西）幅为孔庙轴线、右（东）幅为儒学明伦堂轴线，且两条轴线各自独立开门（左开棂星门、右由魁星楼出入）。右侧鸟瞰图为 <strong>AI 辅助生成的视觉复原图</strong>，其屋顶形制、楼阁层数、右侧临江环境及部分院落开合关系均含艺术想象成分，<strong>仅供空间氛围理解，不作原制与精确方位考据</strong>；两图比例与视角不同，卷帘模式仅供版面对照，非像素级测绘套合。
+  </div>
+
+  <!-- Section 4: Local map comparisons -->
   <div class="sec-title">
-    <span class="num">03</span><h2>城防图局部地图对照展示</h2>
+    <span class="num">04</span><h2>城防图局部地图对照展示</h2>
     <span class="desc">4 个典型片区：左为线刻舆图局部，右为鸟瞰视觉复原局部；点击任意局部可放大细看</span>
   </div>
 
@@ -255,7 +354,7 @@
   </div>
 
   <div class="note-box">
-    <strong>图版口径说明（如实交代）：</strong>上方两张图版及 8 张局部图均为作者使用 <strong>AI 辅助生成/重绘</strong>的展示图版（线刻图仿志书《城池图》版式，鸟瞰图为视觉复原效果图）。线刻版中部分榜题文字存在 AI 仿写变形或别字，<strong>不能替代光绪《嘉应州志》原刻影印件作文字考据</strong>；建筑位置与形制以志书原图和上方两个三维城防模型的标注为准。两个三维沙盘页面的 Three.js 库已内置到本站本地目录（`./vendor/`），不依赖外部 CDN。
+    <strong>图版口径说明（如实交代）：</strong>上方两张图版及 8 张局部图均为作者使用 <strong>AI 辅助生成/重绘</strong>的展示图版（线刻图仿志书《城池图》版式，鸟瞰图为视觉复原效果图）。线刻版中部分榜题文字存在 AI 仿写变形或别字，<strong>不能替代光绪《嘉应州志》原刻影印件作文字考据</strong>；建筑位置与形制以志书原图和上方两个三维城防模型的标注为准。另：上方第 03 专节《学宫图》线刻跨页书影为志书原刻影印（非 AI 重绘），其配套鸟瞰图仍属 AI 视觉复原效果图。两个三维沙盘页面的 Three.js 库已内置到本站本地目录（`./vendor/`），不依赖外部 CDN。
   </div>
 
   <footer>梅州历史变迁与客家遗产数字化专题 · 嘉应州城防图局部展示 ｜ 返回 <a href="../">古图 3D 纸模沙盘</a></footer>
@@ -360,6 +459,27 @@
   }
   window.addEventListener('load', handleHashDeepLink);
   window.addEventListener('hashchange', handleHashDeepLink);
+  function setXgMode(mode) {
+    const isWipe = mode === 'wipe';
+    document.getElementById('xgSideGrid').style.display = isWipe ? 'none' : '';
+    document.getElementById('xgWipeBox').style.display = isWipe ? 'block' : 'none';
+    document.getElementById('xgBtnSide').classList.toggle('active', !isWipe);
+    document.getElementById('xgBtnWipe').classList.toggle('active', isWipe);
+  }
+  (function initXgWipe() {
+    const box = document.getElementById('xgWipeBox');
+    if (!box) return;
+    let dragging = false;
+    function setPos(clientX) {
+      const r = box.getBoundingClientRect();
+      const pct = Math.min(98, Math.max(2, ((clientX - r.left) / r.width) * 100));
+      box.style.setProperty('--pos', pct.toFixed(2) + '%');
+    }
+    box.addEventListener('pointerdown', e => { dragging = true; box.setPointerCapture(e.pointerId); setPos(e.clientX); });
+    box.addEventListener('pointermove', e => { if (dragging) setPos(e.clientX); });
+    box.addEventListener('pointerup', () => { dragging = false; });
+    box.addEventListener('pointercancel', () => { dragging = false; });
+  })();
 </script>
 </body>
 </html>
